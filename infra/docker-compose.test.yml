@@ -1,0 +1,50 @@
+# Throwaway services for the API test suite (ports match tests/api/conftest.py defaults).
+#   docker compose -f infra/docker-compose.test.yml up -d --build --wait
+#   cd backend && pytest                      # or, with no local Python tools (e.g. on Windows):
+#   docker compose -f infra/docker-compose.test.yml --profile runner run --rm --build tests
+#   docker compose -f infra/docker-compose.test.yml down -v
+name: onechat-test
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: postgres }
+    ports: ["127.0.0.1:55432:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:56379:6379"]
+
+  opensearch:
+    build: { context: ./opensearch }
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ports: ["127.0.0.1:59200:9200"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 5s
+      retries: 40
+
+  # Runs the whole backend suite inside Docker (profile "runner"; see the command at the top).
+  tests:
+    profiles: ["runner"]
+    build: { context: .., dockerfile: infra/Dockerfile.test }
+    volumes: ["..:/repo"]
+    environment:
+      ONECHAT_TEST_PG_ADMIN: postgresql://postgres:postgres@postgres:5432/postgres
+      ONECHAT_TEST_PG: host=postgres port=5432 user=postgres password=postgres
+      ONECHAT_TEST_REDIS: redis://redis:6379/15
+      ONECHAT_TEST_REDIS_CLI: -h redis -p 6379
+      ONECHAT_TEST_OPENSEARCH: http://opensearch:9200
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      opensearch: { condition: service_healthy }

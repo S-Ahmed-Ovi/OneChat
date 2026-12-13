@@ -1,0 +1,79 @@
+{
+	# Set ONECHAT_DOMAIN in infra/.env. With a real domain, Caddy obtains HTTPS certificates automatically.
+	admin off
+	servers {
+		metrics
+	}
+}
+
+# Proxy metrics for Prometheus on the internal network only (port 9180 is not published in docker-compose).
+:9180 {
+	metrics /metrics
+}
+
+{$ONECHAT_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+	}
+
+	# API: clients get the real IP through X-Forwarded-For, which Caddy sets.
+	handle /v1/* {
+		# uploads are capped at 50 MB by the API while streaming; this stops anything far larger at the edge
+		request_body {
+			max_size 52MB
+		}
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+	handle /healthz {
+		reverse_proxy api:8000
+	}
+
+	# Public tenant assets (widget logos and similar), written by the API.
+	handle_path /assets/* {
+		root * /srv/public
+		file_server
+	}
+
+	# Embeddable widget: public, loaded by customers' sites. Fonts need CORS; the script is unversioned,
+	# so it is cached briefly and revalidated (a deploy reaches every site within minutes).
+	handle /widget/* {
+		root * /srv/app
+		header Access-Control-Allow-Origin "*"
+		header Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+		@fonts path /widget/fonts/*
+		header @fonts Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Console (single-page app with hash routes) at /app/. Hashed bundles are immutable; index.html is revalidated.
+	redir /app /app/ 308
+	handle_path /app/* {
+		root * /srv/app/console
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		header X-Frame-Options DENY
+		@hashed path_regexp ^/app-[A-Z0-9]+\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Landing page and integration guide (static). The page may load the OneChat widget for the live demo.
+	handle {
+		root * /srv/app/site
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		header X-Frame-Options DENY
+		header Cache-Control "public, max-age=300"
+		try_files {path} {path}/index.html /404.html
+		file_server
+	}
+}

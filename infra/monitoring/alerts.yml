@@ -1,0 +1,67 @@
+groups:
+  - name: onechat
+    rules:
+      - alert: ApiDown
+        expr: up{job="onechat-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "The OneChat API is not answering /metrics", runbook: "docs/runbook.md#api-down" }
+
+      - alert: ComponentDown
+        expr: onechat_component_up == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations: { summary: "{{ $labels.component }} failed its health check", runbook: "docs/runbook.md#a-component-is-down" }
+
+      - alert: ServerErrors
+        expr: |
+          sum(rate(onechat_http_requests_total{status="5xx"}[10m]))
+            / clamp_min(sum(rate(onechat_http_requests_total[10m])), 0.01) > 0.02
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "More than 2% of requests fail with 5xx", runbook: "docs/runbook.md#errors-or-slow-answers" }
+
+      - alert: SlowAnswers
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(onechat_answer_duration_seconds_bucket{channel="widget",cached="false"}[15m]))) > 10
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "95th percentile widget answer time above 10 s", runbook: "docs/runbook.md#errors-or-slow-answers" }
+
+      - alert: ModelErrors
+        expr: |
+          sum(rate(onechat_llm_calls_total{outcome=~"error|truncated"}[15m]))
+            / clamp_min(sum(rate(onechat_llm_calls_total[15m])), 0.001) > 0.10
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "More than 10% of model calls fail", runbook: "docs/runbook.md#model-provider-failing" }
+
+      - alert: QueueBacklog
+        expr: max(onechat_queue_depth) > 50
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "Worker queue {{ $labels.queue }} has a backlog", runbook: "docs/runbook.md#jobs-stuck-or-queue-growing" }
+
+      - alert: JobsStuck
+        expr: onechat_jobs_stuck > 0
+        for: 30m
+        labels: { severity: warning }
+        annotations: { summary: "A job has been running for over 2 hours", runbook: "docs/runbook.md#jobs-stuck-or-queue-growing" }
+
+      - alert: DiskFillingUp
+        expr: node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} < 0.15
+        for: 15m
+        labels: { severity: critical }
+        annotations: { summary: "Less than 15% disk left", runbook: "docs/runbook.md#disk-almost-full" }
+
+      - alert: MemoryPressure
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.08
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "Less than 8% memory available", runbook: "docs/runbook.md#memory-pressure" }
+
+      - alert: BackupMissing
+        expr: time() - onechat_backup_last_success_timestamp_seconds > 26 * 3600 or absent(onechat_backup_last_success_timestamp_seconds)
+        for: 30m
+        labels: { severity: critical }
+        annotations: { summary: "No successful backup in the last 26 hours", runbook: "docs/runbook.md#backups" }

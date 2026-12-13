@@ -1,0 +1,11 @@
+# Where alerts go. OneChat itself sends no email, so by default alerts are only shown in Grafana
+# (Alerting > Alert rules). To be notified, replace the "none" receiver with one of
+# Alertmanager's receivers, for example a Telegram bot, Slack or a webhook:
+#   https://prometheus.io/docs/alerting/latest/configuration/#receiver
+route:
+  receiver: none
+  group_by: [alertname]
+  group_wait: 1m
+  repeat_interval: 6h
+receivers:
+  - name: none

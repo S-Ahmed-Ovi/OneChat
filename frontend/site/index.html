@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneChat: support answers from your own documents</title>
+<meta name="description" content="OneChat answers your customers on your website in English, Bangla and Banglish, using only your own documents, with sources. One line of code to add.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/instrument-sans-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="OneChat home">
+      <svg viewBox="0 0 40 37" aria-hidden="true"><g transform="translate(2 4)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="var(--brand)" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="var(--brand)" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="var(--brand)"/><circle cx="17" cy="13.5" r="3" fill="var(--brand)"/></g></svg>
+      OneChat
+    </a>
+    <nav aria-label="Main">
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#integrate" data-i18n="nav_integrate">Integrate</a>
+      <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="actions">
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button></div>
+      <a class="btn quiet small signin" href="/app/" data-i18n="sign_in">Sign in</a>
+      <a class="btn primary small" href="/app/#/signup" data-i18n="create">Create a workspace</a>
+      <button type="button" class="btn quiet small menu-btn" aria-expanded="false" data-i18n-label="menu" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1 data-i18n-html="hero_title">Answers for your customers, <span class="soft">straight from your own documents.</span></h1>
+        <p class="lead" data-i18n="hero_lead">OneChat reads your price lists, policies and help pages, then answers questions on your website in English, Bangla and Banglish. Every answer shows its source. When the answer isn't in your documents, it says so instead of guessing.</p>
+        <div class="cta">
+          <a class="btn primary" href="/app/#/signup" data-i18n="create">Create a workspace</a>
+          <a class="btn quiet" href="/docs/" data-i18n="hero_guide">Read the integration guide</a>
+          <button type="button" class="btn quiet" id="live-demo" hidden data-i18n="demo_live">Try the live demo</button>
+        </div>
+        <p class="fine" data-i18n="hero_fine">Free plan available. Every new workspace is reviewed before it goes live.</p>
+      </div>
+      <figure style="margin:0">
+        <div class="convo" aria-label="Example conversation">
+          <div class="convo-hd"><div class="av" aria-hidden="true">A</div><div><b data-i18n="convo_name">Acme Cloud Assistant</b><span data-i18n="convo_sub">Usually answers in seconds</span></div></div>
+          <div class="convo-bd">
+            <div class="msg me" data-i18n="convo_q1">refund kotodin lage?</div>
+            <div class="msg bot" lang="bn"><span data-i18n="convo_a1">অনুমোদিত রিফান্ড ১০ কার্যদিবসের মধ্যে আপনার মূল পেমেন্ট পদ্ধতিতে ফেরত দেওয়া হয়। বিকাশ ও নগদের রিফান্ড একই ওয়ালেট নম্বরে যায়।</span><sup>1</sup><br><span class="src"><i>1</i><span data-i18n="convo_src">Billing and refunds › Refund policy</span></span></div>
+            <div class="msg me" data-i18n="convo_q2">And for a yearly plan?</div>
+            <div class="msg bot"><span data-i18n="convo_a2">Yearly plans can be refunded within 30 days of the first payment. Renewals are not refundable.</span><sup>1</sup></div>
+          </div>
+          <div class="trace" aria-label="What happened behind the scenes">
+            <span data-i18n="tr_lang">Banglish → Bangla</span><span data-i18n="tr_cache">cache: new question</span><span data-i18n="tr_found">3 passages</span><span data-i18n="tr_conf">confident</span><span class="hit" data-i18n="tr_calls">AI calls: 1</span>
+          </div>
+        </div>
+        <figcaption class="convo-cap" data-i18n="convo_cap">An example conversation with the fictional Acme Cloud demo data.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="how" class="alt">
+    <div class="wrap">
+      <div class="sh"><h2 data-i18n="how_title">How a question is answered</h2><p data-i18n="how_lead">Each question takes the cheapest path that can answer it correctly. Most never need more than one AI call, and many need none.</p></div>
+      <ol class="route">
+        <li><div class="stop" aria-hidden="true">1</div><h3 data-i18n="how1_t">Check the memory</h3><p data-i18n="how1_p"></p><span class="calls"><span data-i18n="calls">AI calls</span><b>0</b></span></li>
+        <li><div class="stop" aria-hidden="true">2</div><h3 data-i18n="how2_t">Search your knowledge</h3><p data-i18n="how2_p"></p><span class="calls"><span data-i18n="calls">AI calls</span><b>0</b></span></li>
+        <li><div class="stop" aria-hidden="true">3</div><h3 data-i18n="how3_t">Check the evidence</h3><p data-i18n="how3_p"></p><span class="calls"><span data-i18n="calls">AI calls</span><b>0</b></span></li>
+        <li><div class="stop" aria-hidden="true">4</div><h3 data-i18n="how4_t">Write one answer</h3><p data-i18n="how4_p"></p><span class="calls"><span data-i18n="calls">AI calls</span><b>1</b></span></li>
+      </ol>
+      <div class="route-note"><p data-i18n-html="how_note"></p></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sh"><h2 data-i18n="feat_title">Built to be right, fast and private</h2><p data-i18n="feat_lead"></p></div>
+      <div class="feats">
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="7" r="2.2"/><circle cx="17" cy="5" r="2.2"/><circle cx="12" cy="17" r="2.2"/><circle cx="19" cy="15" r="1.6"/><path d="M8 8l2.6 7M15 6.3 13 15M14 17h3.4M8.2 7l6.6-1.6"/></svg><h3 data-i18n="f1_t"></h3><p data-i18n="f1_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><h3 data-i18n="f2_t"></h3><p data-i18n="f2_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></svg><h3 data-i18n="f3_t"></h3><p data-i18n="f3_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><h3 data-i18n="f4_t"></h3><p data-i18n="f4_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h9M8.5 3v2c0 4-2 7-4.5 8.5M6 9c1.3 2.2 3.5 3.7 6 4.3"/><path d="m12 21 4.5-10 4.5 10M13.6 17.5h5.8"/></svg><h3 data-i18n="f5_t"></h3><p data-i18n="f5_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><h3 data-i18n="f6_t"></h3><p data-i18n="f6_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 15 4-4 3 3 3-3 6 6M15 9.5h.01"/></svg><h3 data-i18n="f7_t"></h3><p data-i18n="f7_p"></p></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg><h3 data-i18n="f8_t"></h3><p data-i18n="f8_p"></p></div>
+      </div>
+      <div class="formats" aria-label="Supported sources"><span>PDF</span><span>DOCX</span><span>XLSX</span><span>PPTX</span><span>CSV</span><span>HTML</span><span>EPUB</span><span>JSON</span><span>TXT / MD</span><span>DOC · XLS · PPT · RTF · ODT</span><span>PNG · JPG · TIFF (OCR)</span><span>Websites</span></div>
+    </div>
+  </section>
+
+  <section id="integrate" class="alt">
+    <div class="wrap integ">
+      <div>
+        <div class="sh" style="margin-bottom:28px"><h2 data-i18n="integ_title">On your website in minutes</h2><p data-i18n="integ_lead"></p></div>
+        <ol class="steps">
+          <li><div><h3 data-i18n="s1_t"></h3><p data-i18n="s1_p"></p></div></li>
+          <li><div><h3 data-i18n="s2_t"></h3><p data-i18n="s2_p"></p></div></li>
+          <li><div><h3 data-i18n="s3_t"></h3><p data-i18n="s3_p"></p></div></li>
+        </ol>
+      </div>
+      <div>
+        <div class="code"><button type="button" class="copy" data-copy="snippet" data-i18n="copy">Copy</button><pre id="snippet" style="margin:0"><span class="c">&lt;!-- OneChat: paste before &lt;/body&gt; --&gt;</span>
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"<span class="host">https://YOUR-DOMAIN</span>/widget/onechat.js"</span>
+        <span class="a">data-key</span>=<span class="s">"oc_pk_your_key"</span> <span class="a">defer</span><span class="t">&gt;&lt;/script&gt;</span></pre></div>
+        <p class="more"><a href="/docs/" data-i18n="integ_more">Full integration guide</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sh"><h2 data-i18n="price_title">Simple plans</h2><p data-i18n="price_lead"></p></div>
+      <div class="plans" id="plans" aria-live="polite"></div>
+      <p class="plans-note" data-i18n="plans_note"></p>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <div class="sh"><h2 data-i18n="faq_title">Questions</h2></div>
+      <div class="faq">
+        <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+        <details><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+        <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+        <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+        <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
+        <details><summary data-i18n="q6"></summary><p data-i18n="a6"></p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="closing">
+    <div class="wrap"><h2 data-i18n="closing">Give your customers answers at any hour.</h2><a class="btn primary" href="/app/#/signup" data-i18n="create">Create a workspace</a></div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>© <span id="year">2026</span> <span data-i18n="foot_made">OneChat. Support answers from your own knowledge.</span></span>
+    <span><a href="/docs/" data-i18n="nav_guide">Guide</a><a href="/app/" data-i18n="sign_in">Sign in</a></span></div>
+</footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

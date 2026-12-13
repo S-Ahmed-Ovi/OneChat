@@ -1,0 +1,249 @@
+# OneChat — single-server deployment (sized for 4 vCPU / 8 GB RAM / 80 GB SSD).
+#   cp infra/.env.example infra/.env   # then paste the output of: docker compose run --rm api onechat generate-secrets
+#   docker compose -f infra/docker-compose.yml --env-file infra/.env up -d --build
+# Only Caddy publishes ports. Postgres, Redis and OpenSearch stay on the internal network.
+# Profiles: "private" adds the self-hosted embedding and rerank services (enterprise private processing);
+#           "eval" adds the previous pipeline's embedding model for before/after evaluation;
+#           "scan" adds ClamAV for upload virus scanning;
+#           "monitoring" adds Prometheus, Alertmanager, Grafana (http://127.0.0.1:3000 via SSH tunnel) and node-exporter
+#           (about 400 MB RAM together).
+
+name: onechat
+
+x-backend-env: &backend-env
+  ONECHAT_ENV: ${ONECHAT_ENV:-production}
+  ONECHAT_PUBLIC_BASE_URL: ${ONECHAT_PUBLIC_BASE_URL}
+  ONECHAT_CONSOLE_ORIGINS: ${ONECHAT_CONSOLE_ORIGINS}
+  ONECHAT_DB_OWNER_URL: postgresql+asyncpg://onechat_owner:${ONECHAT_DB_OWNER_PASSWORD}@postgres:5432/onechat
+  ONECHAT_DB_APP_URL: postgresql+asyncpg://onechat_app:${ONECHAT_DB_APP_PASSWORD}@postgres:5432/onechat
+  ONECHAT_DB_PLATFORM_URL: postgresql+asyncpg://onechat_platform:${ONECHAT_DB_PLATFORM_PASSWORD}@postgres:5432/onechat
+  ONECHAT_DB_GATEWAY_URL: postgresql+asyncpg://onechat_gateway:${ONECHAT_DB_GATEWAY_PASSWORD}@postgres:5432/onechat
+  ONECHAT_REDIS_CORE_URL: redis://redis:6379/0
+  ONECHAT_REDIS_CACHE_URL: redis://redis:6379/0
+  ONECHAT_CELERY_BROKER_URL: redis://redis:6379/1
+  ONECHAT_OPENSEARCH_URL: http://opensearch:9200
+  ONECHAT_OPENSEARCH_HEAP_GB: "1.5"
+  ONECHAT_FILES_ROOT: /data/files
+  ONECHAT_PUBLIC_ASSETS_ROOT: /data/public
+  ONECHAT_KEKS: ${ONECHAT_KEKS}
+  ONECHAT_KEY_FINGERPRINT_PEPPER: ${ONECHAT_KEY_FINGERPRINT_PEPPER}
+  ONECHAT_JWT_SIGNING_KEYS: ${ONECHAT_JWT_SIGNING_KEYS}
+  ONECHAT_URL_SIGNING_KEY: ${ONECHAT_URL_SIGNING_KEY}
+  ONECHAT_IP_HASH_KEY: ${ONECHAT_IP_HASH_KEY}
+  ONECHAT_DEMO_WIDGET_KEY: ${ONECHAT_DEMO_WIDGET_KEY:-}
+  ONECHAT_RERANK_URL: ${ONECHAT_RERANK_URL:-}
+  ONECHAT_RERANK_WIRE: ${ONECHAT_RERANK_WIRE:-cohere}
+  ONECHAT_RERANK_MODEL: ${ONECHAT_RERANK_MODEL:-}
+  ONECHAT_RERANK_PROVIDER_ID: ${ONECHAT_RERANK_PROVIDER_ID:-}
+  ONECHAT_RERANK_TIMEOUT_MS: ${ONECHAT_RERANK_TIMEOUT_MS:-900}
+  ONECHAT_CLAMD_HOST: ${ONECHAT_CLAMD_HOST:-}
+  ONECHAT_CLAMAV_REQUIRED: ${ONECHAT_CLAMAV_REQUIRED:-false}
+  ONECHAT_METRICS_TOKEN: ${ONECHAT_METRICS_TOKEN:-}
+  ONECHAT_WIDGET_IP_RPM: ${ONECHAT_WIDGET_IP_RPM:-20}
+
+services:
+  caddy:
+    build: { context: .., dockerfile: infra/Dockerfile.web }
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      ONECHAT_DOMAIN: ${ONECHAT_DOMAIN:-localhost}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - public_assets:/srv/public:ro
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    build: { context: ../backend, target: api }
+    restart: unless-stopped
+    environment: *backend-env
+    command: >
+      uvicorn onechat.api.app:create_app --factory --host 0.0.0.0 --port 8000
+      --workers 2 --proxy-headers --forwarded-allow-ips '*'
+    volumes:
+      - files:/data/files
+      - public_assets:/data/public
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
+    mem_limit: 1g
+
+  worker:
+    build: { context: ../backend, target: worker }
+    restart: unless-stopped
+    environment: *backend-env
+    command: >
+      celery -A onechat.worker.app:celery_app worker --beat -Q default,ingest,ocr,crawl,reindex
+      --concurrency 2 --max-memory-per-child 1200000 --loglevel INFO
+    volumes:
+      - files:/data/files
+      - public_assets:/data/public
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
+    mem_limit: 1536m
+
+  migrate:
+    build: { context: ../backend, target: api }
+    environment: *backend-env
+    command: alembic upgrade head
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    build: ./postgres           # postgres:17-alpine + OneChat's role setup (runs on every start)
+    image: onechat-postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ONECHAT_DB_OWNER_PASSWORD: ${ONECHAT_DB_OWNER_PASSWORD}
+      ONECHAT_DB_APP_PASSWORD: ${ONECHAT_DB_APP_PASSWORD}
+      ONECHAT_DB_PLATFORM_PASSWORD: ${ONECHAT_DB_PLATFORM_PASSWORD}
+      ONECHAT_DB_GATEWAY_PASSWORD: ${ONECHAT_DB_GATEWAY_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=150"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/onechat-roles-ready && pg_isready -U postgres -d onechat"]
+      start_period: 60s
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1536m
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "384mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+
+  opensearch:
+    build: { context: ./opensearch }
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms1536m -Xmx1536m
+      DISABLE_SECURITY_PLUGIN: "true"          # not published; reachable only on the internal network
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      bootstrap.memory_lock: "true"
+      path.repo: /usr/share/opensearch/snapshots   # scripts/backup.sh snapshots indexes here
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes: [osdata:/usr/share/opensearch/data, os_snapshots:/usr/share/opensearch/snapshots]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    mem_limit: 3g
+
+  embed:
+    profiles: ["private"]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.5
+    restart: unless-stopped
+    command: ["--model-id", "BAAI/bge-m3", "--port", "80"]
+    volumes: [embed_models:/data]
+    mem_limit: 3g
+
+  rerank:
+    profiles: ["private"]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.5
+    restart: unless-stopped
+    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--port", "80"]
+    volumes: [embed_models:/data]
+    mem_limit: 2g
+
+  # Evaluation only: serves the previous pipeline's embedding model so `onechat eval run --pipelines v2,baseline`
+  # can compare before and after on the same machine. Start it when evaluating, stop it afterwards.
+  embed-baseline:
+    profiles: ["eval"]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.5
+    command: ["--model-id", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "--port", "80"]
+    volumes: [embed_models:/data]
+    mem_limit: 1g
+
+  # Optional virus scanning of uploads (set ONECHAT_CLAMD_HOST=clamav). Needs about 1.5 GB RAM for signatures.
+  clamav:
+    profiles: ["scan"]
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes: [clamav_db:/var/lib/clamav]
+    mem_limit: 2g
+
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d", "--storage.tsdb.retention.size=2GB"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./monitoring/metrics_token:/etc/prometheus/metrics_token:ro
+      - promdata:/prometheus
+    mem_limit: 512m
+
+  alertmanager:
+    profiles: ["monitoring"]
+    image: prom/alertmanager:v0.27.0
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    mem_limit: 128m
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]          # reach it with: ssh -L 3000:127.0.0.1:3000 your-server
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}   # set it in infra/.env (empty: admin/admin, changed at first sign-in)
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    mem_limit: 256m
+
+  node-exporter:
+    profiles: ["monitoring"]
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    command: ["--path.rootfs=/host", "--collector.textfile.directory=/textfile"]
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+      - ${ONECHAT_BACKUP_METRICS_DIR:-/var/lib/onechat/textfile}:/textfile:ro
+    mem_limit: 64m
+
+volumes:
+  promdata:
+  grafanadata:
+  pgdata:
+  redisdata:
+  osdata:
+  os_snapshots:
+  files:
+  public_assets:
+  caddy_data:
+  caddy_config:
+  embed_models:
+  clamav_db:

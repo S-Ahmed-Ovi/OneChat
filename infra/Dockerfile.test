@@ -1,0 +1,20 @@
+# Test runner for the backend suite, so it runs the same on Windows, macOS and Linux:
+#   docker compose -f infra/docker-compose.test.yml --profile runner run --rm --build tests
+# Holds every tool the tests look for: psql/pg_dump 17, redis-cli, age, Tesseract (Bangla + English),
+# poppler and LibreOffice. The repository is mounted at /repo, so edits are picked up without a rebuild.
+FROM python:3.12-slim-trixie
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      postgresql-client redis-tools age poppler-utils \
+      tesseract-ocr tesseract-ocr-ben tesseract-ocr-eng \
+      libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /build
+COPY backend/pyproject.toml ./
+COPY backend/onechat ./onechat
+RUN pip install ".[dev]" && rm -rf /build
+RUN useradd --create-home --uid 10001 runner
+USER runner
+WORKDIR /repo/backend
+ENV PYTHONPATH=/repo/backend
+CMD ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]

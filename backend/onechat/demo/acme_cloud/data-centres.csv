@@ -1,0 +1,6 @@
+Code,City,Country,Status,Launched,Network,Extra charge (BDT per month)
+DC-1,Dhaka,Bangladesh,Active,2021,10 Gbps,0
+DC-2,Chattogram,Bangladesh,Active,2023,10 Gbps,0
+DC-3,Singapore,Singapore,Active,2022,40 Gbps,500
+DC-4,Frankfurt,Germany,Active,2024,40 Gbps,800
+DC-5,Sylhet,Bangladesh,Planned,2027,10 Gbps,0

@@ -1,0 +1,67 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+      redis:
+        image: redis:8-alpine
+        ports: ["56379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Legacy branding gate
+        run: python3 scripts/check_no_legacy_branding.py --root . && python3 -m pytest -q scripts
+      - name: Security scan (static rules) and API reference drift
+        run: python3 scripts/security_scan.py --root . && python3 scripts/gen_api_reference.py --check
+      - name: Tools for the backup/restore test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age postgresql-client
+      - name: Install
+        working-directory: backend
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client redis-tools
+          pip install -e ".[dev]"
+      - name: Known-vulnerability audit of Python dependencies
+        working-directory: backend
+        run: pip install pip-audit && pip-audit --progress-spinner off --strict || (echo "pip-audit found issues" && exit 1)
+      - name: Lint
+        working-directory: backend
+        run: ruff check onechat tests
+      - name: Retrieval regression gate (offline gold set)
+        working-directory: backend
+        run: onechat eval offline --check onechat/eval/offline_expected.json --out eval-offline.json
+      - name: Tests (unit, SQL, API with OpenSearch faked)
+        working-directory: backend
+        env:
+          ONECHAT_TEST_PG: "host=localhost port=55432 user=postgres password=postgres"
+          ONECHAT_TEST_REDIS_CLI: "-p 56379"
+          ONECHAT_TEST_FAKE_SEARCH: "1"
+        run: python3 -m pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund
+      - name: Known-vulnerability audit of npm dependencies (production only)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Type-check the widget
+        run: npx tsc -p tsconfig.widget.json
+      - name: Build (fails if the widget is over 40 KB gzip)
+        run: node build.mjs
+      - name: Browser tests (mock API, Chromium)
+        run: npx playwright install --with-deps chromium && node tests/e2e.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: frontend/tests/screens }

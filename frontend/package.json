@@ -1,0 +1,26 @@
+{
+  "name": "@onechat/frontend",
+  "version": "0.5.0",
+  "private": true,
+  "description": "OneChat embeddable widget (plain TypeScript) and tenant console (React + d3)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.widget.json",
+    "test": "node tests/e2e.mjs",
+    "design-audit": "node tests/audit_screens.mjs",
+    "mock": "node mock/server.mjs"
+  },
+  "dependencies": {
+    "d3-array": "^3.2.4",
+    "d3-scale": "^4.0.2",
+    "d3-shape": "^3.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "playwright": "^1.58.0",
+    "typescript": "^6.0.0"
+  }
+}

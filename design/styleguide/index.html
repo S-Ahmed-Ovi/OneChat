@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneChat Style Guide</title>
+<meta name="claude:search" content="Design system style guide for OneChat, an embeddable bilingual Bangla and English AI support chatbot. Shows the logo, a rani-pink colour system with contrast ratios, Instrument Sans and Anek Bangla type scale, spacing, radius, elevation and motion tokens, icons, and live component specimens such as the chat widget, buttons, status badges, stat cards and a latency waterfall. Light and dark themes.">
+<script>
+/* Resolve the theme before first paint so there is never a flash of the wrong theme. */
+(function () {
+  var root = document.documentElement, pref = "system";
+  try { pref = localStorage.getItem("oc-theme") || "system"; } catch (e) {}
+  var host = root.getAttribute("data-theme");
+  var dark = pref === "dark" || (pref === "system" && (host ? host === "dark" : matchMedia("(prefers-color-scheme: dark)").matches));
+  root.setAttribute("data-theme", dark ? "dark" : "light");
+  root.setAttribute("data-pref", pref);
+  try { var l = localStorage.getItem("oc-lang"); if (l === "bn" || l === "en") root.setAttribute("data-lang", l); } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300..700&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE   work: a product's own reference sheet, calm and exact, shown to a client for approval
+   IDEA    the sheet a type foundry ships with a typeface: specimens set at real size, every value printed beside it
+   PICTURE the live widget answering in Bangla or English with a cited source, as visitors will see it
+   COLOUR  white or deep plum-ink ground, rani pink as the one brand colour, tinted plum neutrals, tuned semantics
+   TYPE    Instrument Sans (Latin) + Anek Bangla (Bangla) + JetBrains Mono (prompts, code)
+   LAYOUT  laptop: title band, then widget left with principles right; sections as full-width rows with a label column. phone: one column */
+:root {
+  color-scheme: light;
+  /* brand: rani */
+  --rani-50:#FCF0F7; --rani-100:#F9E0EF; --rani-200:#F2BEDD; --rani-300:#E88CC2; --rani-400:#DD58A5;
+  --rani-500:#C42E87; --rani-600:#A8156A; --rani-700:#8C1258; --rani-800:#72134A; --rani-900:#5C133F; --rani-950:#370724;
+  /* neutrals, tinted toward plum */
+  --n-0:#FFFFFF; --n-25:#FBFAFB; --n-50:#F6F4F6; --n-100:#EDEAEE; --n-200:#DEDAE0; --n-300:#C4BFC7; --n-400:#8A8490;
+  --n-500:#6F6974; --n-600:#57525D; --n-700:#433F49; --n-800:#2C2931; --n-850:#221F27; --n-900:#18161C; --n-950:#100E13;
+  /* semantic, light */
+  --bg:var(--n-0); --bg-sunken:var(--n-50); --surface:var(--n-0); --surface-2:var(--n-25); --overlay:rgba(24,22,28,.42);
+  --ink:var(--n-900); --ink-2:var(--n-600); --ink-3:var(--n-500); --ink-inverse:var(--n-0);
+  --line:var(--n-200); --line-strong:var(--n-400); --line-subtle:var(--n-100);
+  --brand:var(--rani-600); --brand-hover:var(--rani-700); --brand-press:var(--rani-800); --on-brand:#FFFFFF;
+  --brand-soft:var(--rani-50); --brand-soft-ink:var(--rani-700); --focus:var(--rani-500);
+  --success:#16723F; --success-soft:#E8F5EE; --warning:#856404; --warning-soft:#FCF4DC;
+  --danger:#C2410C; --danger-soft:#FEF1EC; --info:#1D63C9; --info-soft:#EAF1FC;
+  --viz-1:#A8156A; --viz-2:#2F6FDB; --viz-3:#0E8C7F; --viz-4:#C98A00; --viz-5:#7A5AF0; --viz-6:#6F6974;
+  /* type */
+  --font-sans:"Instrument Sans","Anek Bangla",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-bn:"Anek Bangla","Noto Sans Bengali","Instrument Sans",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-1:12px; --lh-1:16px; --fs-2:14px; --lh-2:20px; --fs-3:16px; --lh-3:24px;
+  --fs-4:20px; --lh-4:28px; --fs-5:28px; --lh-5:34px; --fs-6:40px; --lh-6:44px;
+  /* space, radius, elevation, z, motion */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px; --s-16:64px; --s-20:80px;
+  --r-xs:4px; --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:20px; --r-full:999px;
+  --e-1:0 1px 2px rgba(24,22,28,.06); --e-2:0 1px 2px rgba(24,22,28,.06),0 6px 16px -6px rgba(24,22,28,.12);
+  --e-3:0 2px 4px rgba(24,22,28,.06),0 18px 40px -12px rgba(24,22,28,.22);
+  --z-sticky:10; --z-header:20; --z-dropdown:40; --z-overlay:50; --z-modal:60; --z-toast:70; --z-tooltip:80;
+  --d-instant:80ms; --d-fast:150ms; --d-base:200ms; --d-slow:280ms; --d-layout:360ms;
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.65,0,.35,1); --ease-spring:cubic-bezier(.34,1.36,.64,1);
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg:#16141A; --bg-sunken:#100E13; --surface:#1E1B23; --surface-2:#24212A; --overlay:rgba(0,0,0,.6);
+  --ink:#EDEAEE; --ink-2:#BDB7C1; --ink-3:#A7A1AB; --ink-inverse:var(--n-900);
+  --line:#34303A; --line-strong:#6F6974; --line-subtle:#2A2730;
+  --brand:var(--rani-400); --brand-hover:var(--rani-300); --brand-press:var(--rani-200); --on-brand:#1A0710;
+  --brand-soft:#3A1428; --brand-soft-ink:var(--rani-200); --focus:var(--rani-400);
+  --success:#4CC38A; --success-soft:#14291F; --warning:#EBC34F; --warning-soft:#2B2410;
+  --danger:#FF8A4C; --danger-soft:#33180F; --info:#7AA8F5; --info-soft:#15223A;
+  --viz-1:#DD58A5; --viz-2:#6E9CF0; --viz-3:#3CC3B2; --viz-4:#E8B23A; --viz-5:#A08BFF; --viz-6:#A7A1AB;
+  --e-1:0 0 0 1px rgba(255,255,255,.02); --e-2:0 1px 2px rgba(0,0,0,.4),0 8px 20px -8px rgba(0,0,0,.6);
+  --e-3:0 2px 4px rgba(0,0,0,.4),0 24px 48px -12px rgba(0,0,0,.7);
+}
+:lang(bn) { --fs-1:13px; --lh-1:20px; --fs-2:15px; --lh-2:24px; --fs-3:17px; --lh-3:28px; --fs-4:21px; --lh-4:32px; --fs-5:29px; --lh-5:40px; --fs-6:41px; --lh-6:52px; font-family:var(--font-bn); }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-3)/var(--lh-3) var(--font-sans);overflow-x:clip;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+h1,h2,h3,p{margin:0}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-xs)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-size:13px}
+.muted{color:var(--ink-2)}
+.small{font-size:var(--fs-2);line-height:var(--lh-2)}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.i.sm{width:16px;height:16px}.i.lg{width:24px;height:24px}
+[hidden]{display:none!important}
+html:not([data-lang=bn]) [data-l=bn], html[data-lang=bn] [data-l=en]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="f-protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+    <filter id="f-deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+    <filter id="f-tritan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 10v11H4V10z"/><path d="M7 10l4-7a2.5 2.5 0 0 1 3 3l-1 4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 21H7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><path d="M7 10v11H4V10z"/><path d="M7 10l4-7a2.5 2.5 0 0 1 3 3l-1 4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 21H7"/></g></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============================== HEADER ============================== -->
+<style>
+.top{position:sticky;top:0;z-index:var(--z-header);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line-subtle)}
+.top .wrap{display:flex;align-items:center;gap:var(--s-4);min-height:60px;flex-wrap:wrap;padding-block:var(--s-2)}
+.top .logo{display:flex;color:var(--ink)}
+.top .logo svg{height:22px;width:auto}
+.toc{display:flex;gap:var(--s-1);overflow-x:auto;flex:1;scrollbar-width:none;font-size:var(--fs-2)}
+.toc a{flex:none;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:var(--r-sm);transition:background var(--d-fast) var(--ease-out),color var(--d-fast)}
+.toc a:hover{background:var(--bg-sunken);color:var(--ink)}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--r-md);background:var(--bg-sunken);border:1px solid var(--line-subtle)}
+.seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:13px;color:var(--ink-2);transition:background var(--d-fast) var(--ease-out),color var(--d-fast)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--e-1),0 0 0 1px var(--line-subtle)}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.top .seg:first-of-type{margin-left:auto}
+@media(max-width:760px){.toc{order:3;flex-basis:100%;margin-inline:-6px}.top .wrap{gap:var(--s-2);min-height:52px}.seg button{height:28px;padding:0 8px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#brand" aria-label="OneChat style guide home"><svg class="wm " viewBox="0 0 161 37" role="img" aria-label="OneChat"><g transform="translate(-3.6111 8.0000) scale(0.888889)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="var(--brand)" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="var(--brand)" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="var(--brand)"/><circle cx="17" cy="13.5" r="3" fill="var(--brand)"/></g>
+  <g fill="none" stroke="currentColor" stroke-width="4">
+    <path d="M28.5 30 V18 A8 8 0 0 1 44.5 18 V30"/>
+    <path d="M53.5 20 H69.5 A8 8 0 1 0 67.16 25.66"/>
+    <path d="M92.16 14.34 A8 8 0 1 0 92.16 25.66"/>
+    <path d="M99.5 2 V30 M99.5 18 A8 8 0 0 1 115.5 18 V30"/>
+    <circle cx="132.5" cy="20" r="8"/><path d="M140.5 12 V30"/>
+    <path d="M150.5 4 V24 A6 6 0 0 0 156.5 30 H158.5 M145.5 12 H157.5"/>
+  </g></svg></a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#brand">Brand</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space</a>
+      <a href="#motion">Motion</a><a href="#icons">Icons</a><a href="#components">Components</a><a href="#inventory">Inventory</a><a href="#voice">Voice</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Sample language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+    </div>
+    <div class="seg" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" aria-pressed="false" aria-label="Light theme"><svg class="i sm"><use href="#i-sun"/></svg></button>
+      <button type="button" data-set-theme="dark" aria-pressed="false" aria-label="Dark theme"><svg class="i sm"><use href="#i-moon"/></svg></button>
+      <button type="button" data-set-theme="system" aria-pressed="false" aria-label="Follow system theme"><svg class="i sm"><use href="#i-monitor"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================== HERO / BRAND ============================== -->
+<style>
+.hero{padding-block:clamp(32px,5vw,72px) clamp(28px,4vw,56px);background:linear-gradient(180deg,var(--brand-soft) 0,var(--bg) 78%)}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.04;letter-spacing:-.025em;font-weight:600;text-wrap:balance;max-width:16ch}
+.hero .lede{margin-top:var(--s-4);max-width:58ch;color:var(--ink-2);font-size:18px;line-height:28px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.traits{display:grid;gap:var(--s-6)}
+.trait{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-4);align-items:start}
+.trait .k{font-size:var(--fs-5);line-height:var(--lh-5);font-weight:600;letter-spacing:-.015em;min-width:5.2em}
+.trait p{color:var(--ink-2);padding-top:5px}
+.status-note{display:flex;gap:10px;align-items:flex-start;padding:var(--s-4);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);font-size:var(--fs-2);line-height:var(--lh-2);color:var(--ink-2)}
+.status-note .i{color:var(--brand);margin-top:1px}
+@media(max-width:860px){.hero-grid{grid-template-columns:minmax(0,1fr)}.trait{grid-template-columns:minmax(0,1fr);gap:2px}.trait p{padding-top:0}}
+</style>
+<section class="hero" id="brand">
+  <div class="wrap">
+    <h1>OneChat design system</h1>
+    <p class="lede">OneChat answers visitors only from what a business has taught it. The design says the same thing: calm surfaces, exact numbers, a source under every answer, and Bangla set with the same care as English.</p>
+    <div class="hero-grid">
+      
+<style>
+.wgt-wrap{display:grid;gap:14px;max-width:420px;width:100%}
+.launch{justify-self:end}
+.wgt{width:100%;max-width:420px;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--e-3);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.wgt-h{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;background:var(--brand);color:var(--on-brand)}
+.wgt-av{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+:root[data-theme=dark] .wgt-av{background:rgba(0,0,0,.14)}
+.wgt-av svg{width:24px;height:24px}
+.wgt-h .t{display:grid;flex:1;line-height:1.25}
+.wgt-h .t b{font-size:15px;font-weight:600}
+.wgt-h .t span{font-size:12.5px;opacity:.86}
+.wgt-ib{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;transition:background var(--d-fast)}
+.wgt-ib:hover{background:rgba(255,255,255,.16)}
+:root[data-theme=dark] .wgt-ib:hover{background:rgba(0,0,0,.14)}
+.wgt-ib:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.wgt-b{padding:16px;display:grid;gap:12px;background:var(--surface-2);min-height:330px;align-content:start}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:var(--fs-2);line-height:var(--lh-2)}
+.msg.bot{background:var(--surface);border:1px solid var(--line-subtle);border-bottom-left-radius:5px;justify-self:start}
+.msg.me{background:var(--brand-soft);color:var(--ink);border-bottom-right-radius:5px;justify-self:end}
+.msg .ans.streaming::after{content:"";display:inline-block;width:7px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--brand);border-radius:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wgt-status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.wgt-status i{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:pulse 1.2s var(--ease-in-out) infinite}
+.wgt-status i:nth-child(2){animation-delay:.15s}.wgt-status i:nth-child(3){animation-delay:.3s}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.src{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.src:hover{border-color:var(--line-strong);color:var(--ink)}
+.src b{font-weight:600;color:var(--brand)}
+.acts{display:flex;gap:2px;margin-top:6px;margin-left:-6px}
+.acts button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:7px;color:var(--ink-3);transition:background var(--d-fast),color var(--d-fast)}
+.acts button:hover{background:var(--bg-sunken);color:var(--ink)}
+.acts button:focus-visible{outline:2px solid var(--focus)}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;background:var(--surface-2)}
+.sugs button{all:unset;cursor:pointer;font-size:13px;line-height:18px;padding:6px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));color:var(--brand-soft-ink);background:var(--surface);transition:background var(--d-fast)}
+.sugs button:hover{background:var(--brand-soft)}
+.sugs button:focus-visible{outline:2px solid var(--focus)}
+.wgt-c{display:flex;gap:8px;align-items:center;padding:10px 10px 10px 14px;border-top:1px solid var(--line-subtle);background:var(--surface)}
+.wgt-c input{all:unset;flex:1;font-size:16px;line-height:24px;color:var(--ink);padding:6px 0}
+.wgt-c input::placeholder{color:var(--ink-3)}
+.wgt-send{all:unset;cursor:pointer;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);transition:background var(--d-fast),transform var(--d-instant)}
+.wgt-send:hover{background:var(--brand-hover)}.wgt-send:active{transform:scale(.95)}
+.wgt-send:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wgt-f{text-align:center;font-size:11.5px;color:var(--ink-3);padding:0 0 10px;background:var(--surface)}
+.launch{all:unset;cursor:pointer;width:56px;height:56px;border-radius:18px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;box-shadow:var(--e-2);transition:transform var(--d-base) var(--ease-spring),background var(--d-fast)}
+.launch:hover{transform:translateY(-2px)}.launch:active{transform:scale(.96)}
+.launch:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.launch svg{width:30px;height:30px}
+.wgt-note{font-size:12px;color:var(--ink-2);justify-self:start;max-width:420px}
+</style><div class="wgt-wrap">
+<div class="wgt" data-l="en" role="region" aria-label="Acme Assistant">
+  <div class="wgt-h">
+    <div class="wgt-av" aria-hidden="true"><svg viewBox="0 0 32 32"><g transform="translate(3.325 2.974) scale(0.78)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="currentColor"/><circle cx="17" cy="13.5" r="3" fill="currentColor"/></g></svg></div>
+    <div class="t"><b>Acme Assistant</b><span>Answers from Acme Cloud help docs</span></div>
+    <button class="wgt-ib" type="button" data-replay aria-label="Replay answer" title="Replay answer"><svg class="i sm"><use href="#i-refresh"/></svg></button>
+    <button class="wgt-ib" type="button" aria-label="Full screen" title="Full screen"><svg class="i sm"><use href="#i-maximize"/></svg></button>
+    <button class="wgt-ib" type="button" aria-label="Close chat" title="Close chat"><svg class="i sm"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="wgt-b" aria-live="polite">
+    <div class="msg bot">Hi, I can help with plans, billing and the API. What would you like to know?</div>
+    <div class="msg me">How much is the Growth plan per month?</div>
+    <div class="wgt-status" id="w-status-en" hidden><i></i><i></i><i></i><span>Searching the knowledge base</span></div>
+    <div class="msg bot">
+      <span class="ans num" id="w-ans-en"></span>
+      <div class="srcs" id="w-src-en" hidden><a class="src" href="#components"><b>1</b>Pricing, page 1</a><a class="src" href="#components"><b>2</b>Price list.csv, Plans</a></div>
+      <div class="acts" id="w-acts-en" hidden>
+        <button type="button" aria-label="Copy answer" title="Copy answer"><svg class="i sm"><use href="#i-copy"/></svg></button>
+        <button type="button" aria-label="Helpful" title="Helpful"><svg class="i sm"><use href="#i-up"/></svg></button>
+        <button type="button" aria-label="Not helpful" title="Not helpful"><svg class="i sm"><use href="#i-down"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="sugs"><button type="button">How do I get a refund?</button><button type="button">Where is my invoice?</button><button type="button">Create an API key</button></div>
+  <form class="wgt-c" onsubmit="event.preventDefault()"><input id="w-in-en" aria-label="Ask a question" placeholder="Ask a question"><button class="wgt-send" type="submit" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <div class="wgt-f">Powered by OneChat</div>
+</div>
+<div class="wgt" data-l="bn" lang="bn" role="region" aria-label="অ্যাকমি সহকারী">
+  <div class="wgt-h">
+    <div class="wgt-av" aria-hidden="true"><svg viewBox="0 0 32 32"><g transform="translate(3.325 2.974) scale(0.78)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="currentColor"/><circle cx="17" cy="13.5" r="3" fill="currentColor"/></g></svg></div>
+    <div class="t"><b>অ্যাকমি সহকারী</b><span>অ্যাকমি ক্লাউডের সহায়িকা থেকে উত্তর</span></div>
+    <button class="wgt-ib" type="button" data-replay aria-label="আবার দেখুন" title="আবার দেখুন"><svg class="i sm"><use href="#i-refresh"/></svg></button>
+    <button class="wgt-ib" type="button" aria-label="পূর্ণ পর্দা" title="পূর্ণ পর্দা"><svg class="i sm"><use href="#i-maximize"/></svg></button>
+    <button class="wgt-ib" type="button" aria-label="চ্যাট বন্ধ করুন" title="চ্যাট বন্ধ করুন"><svg class="i sm"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="wgt-b" aria-live="polite">
+    <div class="msg bot">হ্যালো! প্ল্যান, বিলিং আর API নিয়ে প্রশ্ন করুন। কী জানতে চান?</div>
+    <div class="msg me" lang="en">growth plan er mashik dam koto?</div>
+    <div class="wgt-status" id="w-status-bn" hidden><i></i><i></i><i></i><span>তথ্যভান্ডারে খুঁজছি</span></div>
+    <div class="msg bot">
+      <span class="ans num" id="w-ans-bn"></span>
+      <div class="srcs" id="w-src-bn" hidden><a class="src" href="#components"><b>1</b>প্রাইসিং, পৃষ্ঠা ১</a><a class="src" href="#components"><b>2</b>Price list.csv, Plans</a></div>
+      <div class="acts" id="w-acts-bn" hidden>
+        <button type="button" aria-label="উত্তর কপি করুন" title="উত্তর কপি করুন"><svg class="i sm"><use href="#i-copy"/></svg></button>
+        <button type="button" aria-label="সহায়ক" title="সহায়ক"><svg class="i sm"><use href="#i-up"/></svg></button>
+        <button type="button" aria-label="সহায়ক নয়" title="সহায়ক নয়"><svg class="i sm"><use href="#i-down"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="sugs"><button type="button">রিফান্ড কীভাবে পাব?</button><button type="button">ইনভয়েস কোথায় পাব?</button><button type="button">API কী তৈরি করুন</button></div>
+  <form class="wgt-c" onsubmit="event.preventDefault()"><input id="w-in-bn" aria-label="আপনার প্রশ্ন লিখুন" placeholder="আপনার প্রশ্ন লিখুন"><button class="wgt-send" type="submit" aria-label="পাঠান"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <div class="wgt-f">OneChat চালিত</div>
+</div><button class="launch" type="button" aria-label="Open chat"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(3.325 2.974) scale(0.78)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="currentColor"/><circle cx="17" cy="13.5" r="3" fill="currentColor"/></g></svg></button>
+<p class="wgt-note">Default widget theme. Tenants replace the colour, avatar, name and welcome message; the Bangla version answers a Banglish question in Bangla script. Sample content: Acme Cloud is fictional.</p>
+</div>
+      <div class="traits">
+        <div class="trait"><span class="k">Grounded</span><p>Every answer points to where it came from. The interface shows sources, versions and numbers plainly, and never decorates a guess.</p></div>
+        <div class="trait"><span class="k">Lucid</span><p>One brand colour, quiet neutrals, generous space. Hierarchy comes from size, weight and alignment before borders or shadows.</p></div>
+        <div class="trait"><span class="k">Warm</span><p>Rani pink, the colour of festival saris and painted rickshaws, gives the product a voice that feels at home in Dhaka and still reads as a serious tool anywhere.</p></div>
+        <div class="status-note"><svg class="i"><use href="#i-alert"/></svg><span>Draft D0 for approval. Tokens and components here become <span class="mono">web/packages/tokens</span> and <span class="mono">web/packages/ui</span>. Sample answers use Acme Cloud, a fictional company.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SECTION FRAME ============================== -->
+<style>
+.sec{padding-block:clamp(40px,6vw,88px);border-top:1px solid var(--line-subtle)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--s-8);align-items:end;margin-bottom:clamp(24px,3vw,40px)}
+.sec-head h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+.sec-head p{color:var(--ink-2);max-width:62ch}
+.sub{font-size:var(--fs-4);line-height:var(--lh-4);font-weight:600;letter-spacing:-.01em;margin:var(--s-10) 0 var(--s-4)}
+.sub:first-child{margin-top:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-6)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-6)}
+.rules{margin:0;padding-left:1.1em;color:var(--ink-2);display:grid;gap:6px}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:var(--fs-2);line-height:var(--lh-2)}
+table.t th{text-align:left;font-weight:600;color:var(--ink-2);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:10px 12px;border-bottom:1px solid var(--line-subtle);vertical-align:middle}
+table.t td.r,table.t th.r{text-align:right}
+@media(max-width:860px){.sec-head{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<!-- ============================== LOGO ============================== -->
+<style>
+.logo-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:var(--s-4)}
+.plate{border-radius:var(--r-lg);border:1px solid var(--line);display:grid;place-items:center;min-height:220px;padding:var(--s-8);position:relative}
+.plate .cap{position:absolute;left:var(--s-4);bottom:var(--s-3);font-size:var(--fs-1);line-height:var(--lh-1);color:var(--ink-2)}
+.plate.light{background:#fff;color:#18161C}.plate.light .cap{color:#57525D}
+.plate.brand{background:var(--rani-600);border-color:transparent;color:#fff}.plate.brand .cap{color:#FBE0EC}
+.plate.dark{background:#16141A;border-color:#2A2730;color:#EDEAEE}.plate.dark .cap{color:#A7A1AB}
+.plate .wm{display:block;width:min(320px,100%);height:auto}
+.clear::before{border-width:clamp(14px,4vw,28px)!important}
+.plate .mk{width:96px;height:96px}
+.clear{display:block;max-width:100%;position:relative;padding:clamp(14px,4vw,28px);outline:1px dashed var(--rani-300);outline-offset:-1px;border-radius:4px}
+.clear::before{content:"";position:absolute;inset:0;border:28px solid color-mix(in srgb,var(--rani-400) 14%,transparent);border-radius:4px;pointer-events:none}
+.sil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
+.sil figure{margin:0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--s-4);align-items:center;padding:var(--s-4);border:1px solid var(--line);border-radius:var(--r-lg);font-size:var(--fs-2);line-height:var(--lh-2);color:var(--ink-2)}
+.sil svg{width:72px;height:72px;color:var(--ink)}
+.sil-glyph{font-size:64px;line-height:72px;text-align:center;color:var(--ink)}
+@media(max-width:860px){.sil{grid-template-columns:minmax(0,1fr)}}
+.sizes{display:flex;gap:var(--s-8);align-items:flex-end;flex-wrap:wrap}
+.sizes figure{margin:0;display:grid;gap:8px;justify-items:start;font-size:var(--fs-1);color:var(--ink-2)}
+@media(max-width:860px){.logo-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="logo">
+  <div class="wrap">
+    <div class="sec-head"><h2>Logo</h2><p>The mark is a speech bubble whose tail curls back under itself the way the Bangla numeral <span lang="bn">১</span> (one) does, ending in a round point. The dot in the centre is the one source every answer comes from. In the wordmark it takes the place of the first letter; the letters are drawn on one 4-unit stroke, so it stays crisp from 16&nbsp;px favicons to billboards.</p></div>
+    <div class="logo-grid">
+      <div class="plate light"><span class="clear"><svg class="wm " viewBox="0 0 161 37" role="img" aria-label="OneChat"><g transform="translate(-3.6111 8.0000) scale(0.888889)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#A8156A" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#A8156A" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#A8156A"/><circle cx="17" cy="13.5" r="3" fill="#A8156A"/></g>
+  <g fill="none" stroke="#18161C" stroke-width="4">
+    <path d="M28.5 30 V18 A8 8 0 0 1 44.5 18 V30"/>
+    <path d="M53.5 20 H69.5 A8 8 0 1 0 67.16 25.66"/>
+    <path d="M92.16 14.34 A8 8 0 1 0 92.16 25.66"/>
+    <path d="M99.5 2 V30 M99.5 18 A8 8 0 0 1 115.5 18 V30"/>
+    <circle cx="132.5" cy="20" r="8"/><path d="M140.5 12 V30"/>
+    <path d="M150.5 4 V24 A6 6 0 0 0 156.5 30 H158.5 M145.5 12 H157.5"/>
+  </g></svg></span><span class="cap">Clear space = the bubble's diameter</span></div>
+      <div class="plate brand"><svg class="mk" viewBox="0 0 32 32" aria-label="OneChat mark on brand colour" role="img"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#FFFFFF"/><circle cx="17" cy="13.5" r="3" fill="#FFFFFF"/></svg><span class="cap">Mark on rani 600</span></div>
+      <div class="plate dark"><svg class="mk" viewBox="0 0 32 32" aria-label="OneChat mark on dark" role="img"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#DD58A5" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#DD58A5" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#DD58A5"/><circle cx="17" cy="13.5" r="3" fill="#DD58A5"/></svg><span class="cap">Mark on dark ground</span></div>
+    </div>
+    <h3 class="sub">Silhouette test</h3>
+    <div class="sil">
+      <figure><svg viewBox="0 0 32 32" aria-label="A generic chat icon"><circle cx="16" cy="15" r="11" fill="currentColor"/><path d="M8.6 18.6 L4.5 28.5 L13.5 24.2 Z" fill="currentColor"/></svg><figcaption>Generic chat icon: circle plus a triangle tail. Every chat product owns one.</figcaption></figure>
+      <figure><svg viewBox="0 0 32 32" aria-label="OneChat silhouette"><circle cx="17" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="currentColor"/><circle cx="17" cy="13.5" r="3" fill="currentColor"/></svg><figcaption>OneChat: a ring with a curled tail and a ball end. Recognisable filled black at 16&nbsp;px and traced from memory.</figcaption></figure>
+      <figure><span lang="bn" class="sil-glyph">১</span><figcaption>The source: the Bangla numeral one, a stroke that curls into its own loop.</figcaption></figure>
+    </div>
+    <div class="grid2" style="margin-top:var(--s-8)">
+      <div>
+        <h3 class="sub">Minimum sizes</h3>
+        <div class="sizes">
+          <figure><svg width="16" height="16" viewBox="0 0 32 32" role="img" aria-label="OneChat app icon 16 pixels"><rect width="32" height="32" rx="8" fill="#A8156A"/><g transform="translate(3.325 2.974) scale(0.78)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#FFFFFF"/><circle cx="17" cy="13.5" r="3" fill="#FFFFFF"/></g></svg><figcaption>Icon 16 px</figcaption></figure>
+          <figure><svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="OneChat app icon 32 pixels"><rect width="32" height="32" rx="8" fill="#A8156A"/><g transform="translate(3.325 2.974) scale(0.78)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#FFFFFF"/><circle cx="17" cy="13.5" r="3" fill="#FFFFFF"/></g></svg><figcaption>Icon 32 px</figcaption></figure>
+          <figure><svg width="64" height="64" viewBox="0 0 32 32" role="img" aria-label="OneChat app icon 64 pixels"><rect width="32" height="32" rx="8" fill="#A8156A"/><g transform="translate(3.325 2.974) scale(0.78)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#FFFFFF"/><circle cx="17" cy="13.5" r="3" fill="#FFFFFF"/></g></svg><figcaption>App icon 64 px</figcaption></figure>
+          <figure><span style="color:var(--ink)"><svg class="wm " viewBox="0 0 161 37" height="20" width="87" role="img" aria-label="OneChat"><g transform="translate(-3.6111 8.0000) scale(0.888889)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="var(--brand)" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="var(--brand)" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="var(--brand)"/><circle cx="17" cy="13.5" r="3" fill="var(--brand)"/></g>
+  <g fill="none" stroke="currentColor" stroke-width="4">
+    <path d="M28.5 30 V18 A8 8 0 0 1 44.5 18 V30"/>
+    <path d="M53.5 20 H69.5 A8 8 0 1 0 67.16 25.66"/>
+    <path d="M92.16 14.34 A8 8 0 1 0 92.16 25.66"/>
+    <path d="M99.5 2 V30 M99.5 18 A8 8 0 0 1 115.5 18 V30"/>
+    <circle cx="132.5" cy="20" r="8"/><path d="M140.5 12 V30"/>
+    <path d="M150.5 4 V24 A6 6 0 0 0 156.5 30 H158.5 M145.5 12 H157.5"/>
+  </g></svg></span><figcaption>Wordmark 20 px high</figcaption></figure>
+        </div>
+      </div>
+      <div>
+        <h3 class="sub">Rules</h3>
+        <ul class="rules">
+          <li>Use the files in <span class="mono">design/brand/</span>; never retype the wordmark in a font.</li>
+          <li>The bubble is rani 600 on light grounds, rani 400 on dark, white on rani. Everything else uses the one-colour version.</li>
+          <li>Run a trademark search on the mark before public launch.</li>
+          <li>No outlines, gradients, shadows, rotation or stretching.</li>
+          <li>Tenants' own logos replace ours inside the widget. OneChat appears there only as a small "Powered by" line that paid plans can hide.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== COLOUR ============================== -->
+<style>
+.ramp{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line)}
+.ramp.n{grid-template-columns:repeat(13,minmax(0,1fr))}
+.sw{min-height:112px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;line-height:14px}
+.sw b{font-weight:600;font-size:12px}
+.sw .cr{opacity:.9}
+.tok-table td:first-child{white-space:nowrap}
+.chip{display:inline-block;width:28px;height:20px;border-radius:5px;border:1px solid var(--line);vertical-align:middle}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:var(--r-full);font-size:12px;font-weight:600;line-height:20px;white-space:nowrap}
+.pill.ok{background:var(--success-soft);color:var(--success)}.pill.no{background:var(--danger-soft);color:var(--danger)}
+.sem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
+.semc{border-radius:var(--r-lg);padding:var(--s-4);display:grid;gap:6px;font-size:var(--fs-2);line-height:var(--lh-2)}
+.semc strong{display:flex;gap:8px;align-items:center}
+.cvd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s-6);align-items:start}
+.cvd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
+.cvd-cell{border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-4);display:grid;gap:10px;background:var(--surface)}
+.cvd-cell b{font-size:13px}
+.cvd-notes{display:grid;gap:var(--s-3)}
+.cvd-cell .row{gap:8px}
+@media(max-width:860px){.cvd{grid-template-columns:minmax(0,1fr)}}
+.viz{display:flex;gap:0;border-radius:var(--r-md);overflow:hidden;height:44px;border:1px solid var(--line)}
+.viz span{flex:1}
+@media(max-width:860px){.ramp,.ramp.n{grid-template-columns:repeat(4,minmax(0,1fr))}.sem{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="sec" id="colour">
+  <div class="wrap">
+    <div class="sec-head"><h2>Colour</h2><p>One confident brand colour carries actions, focus and the logo. Neutrals lean slightly toward plum so greys never look dead next to it. Every text pairing listed passes WCAG AA; ratios below are computed live in your browser from the actual tokens.</p></div>
+    <h3 class="sub">Rani, the brand ramp</h3>
+    <div class="ramp" id="ramp-rani"></div>
+    <h3 class="sub">Ink neutrals</h3>
+    <div class="ramp n" id="ramp-n"></div>
+    <h3 class="sub">Semantic colours</h3>
+    <div class="sem">
+      <div class="semc" style="background:var(--success-soft);color:var(--success)"><strong><svg class="i sm"><use href="#i-check"/></svg>Success</strong><span>Document ready, key connected</span></div>
+      <div class="semc" style="background:var(--warning-soft);color:var(--warning)"><strong><svg class="i sm"><use href="#i-alert"/></svg>Warning</strong><span>80% of monthly messages used</span></div>
+      <div class="semc" style="background:var(--danger-soft);color:var(--danger)"><strong><svg class="i sm"><use href="#i-x"/></svg>Danger</strong><span>Parsing failed, delete key</span></div>
+      <div class="semc" style="background:var(--info-soft);color:var(--info)"><strong><svg class="i sm"><use href="#i-clock"/></svg>Info</strong><span>Re-index in progress</span></div>
+    </div>
+    <h3 class="sub">Brand is never mistaken for an error</h3>
+    <div class="cvd">
+      <div class="cvd-grid" id="cvd-grid"></div>
+      <div class="cvd-notes">
+        <div class="scroll"><table class="t"><thead><tr><th>Pair</th><th class="r">Normal</th><th class="r">Protan</th><th class="r">Deutan</th><th class="r">Tritan</th></tr></thead><tbody>
+          <tr><td>Brand 600 vs danger, light</td><td class="r num">33.1</td><td class="r num">41.9</td><td class="r num">29.8</td><td class="r num">9.5</td></tr>
+          <tr><td>Brand 400 vs danger, dark</td><td class="r num">37.8</td><td class="r num">44.4</td><td class="r num">35.7</td><td class="r num">8.8</td></tr>
+          <tr><td>Previous draft, light</td><td class="r num muted">26.3</td><td class="r num muted">34.9</td><td class="r num muted">19.3</td><td class="r num muted">6.4</td></tr>
+        </tbody></table></div>
+        <p class="small muted">CIEDE2000 colour difference (above about 10 reads as clearly different colours), with protanopia, deuteranopia and tritanopia simulated by the Machado 2009 matrices at full severity. The brand moved toward magenta and got darker; danger moved toward red-orange.</p>
+        <ul class="rules small"><li>Errors always carry an icon and words, never colour alone.</li><li>Danger and warning stay close for protanopes (amber and red-orange at equal lightness), so they always use different icons: a cross for danger, a triangle for warning.</li><li>The brand colour is never used for validation, destructive buttons or error text.</li></ul>
+      </div>
+    </div>
+    <h3 class="sub">Theme tokens and contrast</h3>
+    <div class="scroll card"><table class="t tok-table" id="tok-table"><thead><tr><th>Token</th><th>Use</th><th>Light</th><th>Dark</th><th class="r">Light ratio</th><th class="r">Dark ratio</th></tr></thead><tbody></tbody></table></div>
+    <h3 class="sub">Data visualisation</h3>
+    <div class="grid2">
+      <div><div class="viz" id="viz-strip"></div><p class="small muted" style="margin-top:8px">Categorical order for charts. Series 1 is always the brand. Hues are spread so neighbours stay distinct for common colour-vision deficiencies; never rely on colour alone, every series also gets a direct label.</p></div>
+      <ul class="rules small"><li>Gridlines use <span class="mono">--line-subtle</span>; axes and labels <span class="mono">--ink-2</span> at 12 px.</li><li>Sequential scales run rani 100 to rani 800; diverging scales use info and rani around a neutral midpoint.</li><li>Tooltips: value first in tabular numbers, then label, then change against the previous period.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TYPE ============================== -->
+<style>
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
+.fam .card{padding:var(--s-6);display:grid;gap:var(--s-3)}
+.fam .glyph{font-size:64px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.scale-row{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:var(--s-6);align-items:baseline;padding-block:var(--s-4);border-bottom:1px solid var(--line-subtle)}
+.scale-row .meta{font-size:12px;line-height:16px;color:var(--ink-2)}
+.scale-row .meta b{display:block;color:var(--ink);font-size:13px}
+.metric-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+.metric-demo .card{padding:var(--s-4)}
+.metric-demo ol{margin:8px 0 0;padding:0;list-style:none;font-size:20px;line-height:30px}
+@media(max-width:860px){.fam{grid-template-columns:minmax(0,1fr)}.scale-row{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section class="sec" id="type">
+  <div class="wrap">
+    <div class="sec-head"><h2>Type</h2><p>Instrument Sans for Latin text, Anek Bangla for Bangla, JetBrains Mono only for prompts, keys and code. Bangla gets one size step of extra height: each step adds 1&nbsp;px to the size and about 18% to the line height, so conjuncts and vowel signs never collide.</p></div>
+    <div class="fam">
+      <div class="card"><div class="glyph">Aa 7</div><b>Instrument Sans</b><span class="small muted">UI and reading text, Latin. Weights 400, 500, 600. Tabular figures for every metric.</span></div>
+      <div class="card" lang="bn"><div class="glyph">অআ ৭</div><b>Anek Bangla</b><span class="small muted">বাংলা লেখা ও ইন্টারফেস। ৪০০, ৫০০, ৬০০ ওজন।</span></div>
+      <div class="card"><div class="glyph" style="font-family:var(--font-mono);font-weight:500">{x}</div><b>JetBrains Mono</b><span class="small muted">Prompt editor, API keys, code snippets, ids.</span></div>
+    </div>
+    <h3 class="sub">Scale, six steps</h3>
+    <div id="scale"></div>
+    <h3 class="sub">Numbers</h3>
+    <div class="metric-demo">
+      <div class="card"><span class="small muted">Proportional (never for metrics)</span><ol style="font-variant-numeric:proportional-nums"><li>1,111 ms</li><li>8,040 ms</li><li>৳4,900</li></ol></div>
+      <div class="card"><span class="small muted">Tabular (all tables, stats, timings)</span><ol class="num"><li>1,111 ms</li><li>8,040 ms</li><li>৳4,900</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SPACE / RADIUS / ELEVATION ============================== -->
+<style>
+.space-row{display:grid;grid-template-columns:70px 56px minmax(0,1fr);gap:var(--s-3);align-items:center;font-size:13px;padding-block:5px}
+.space-row i{display:block;height:14px;border-radius:3px;background:var(--rani-400)}
+.rad{display:flex;gap:var(--s-4);flex-wrap:wrap}
+.rad div{width:88px;height:72px;border:1px solid var(--line-strong);background:var(--surface-2);display:grid;place-items:end start;padding:8px;font-size:12px;color:var(--ink-2)}
+.elev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-6);padding:var(--s-6);background:var(--bg-sunken);border-radius:var(--r-lg)}
+.elev div{background:var(--surface);border-radius:var(--r-md);height:96px;padding:var(--s-3);font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+.elev small{color:var(--ink-2);font-size:12px}
+.tpl{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:44px minmax(0,1fr);gap:6px;height:220px;font-size:12px;color:var(--ink-2)}
+.tpl div{border:1px dashed var(--line-strong);border-radius:6px;padding:8px}
+.tpl .side{grid-row:1/3}
+@media(max-width:860px){.elev{grid-template-columns:repeat(2,minmax(0,1fr))}.tpl{grid-template-columns:90px minmax(0,1fr)}}
+</style>
+<section class="sec" id="space">
+  <div class="wrap">
+    <div class="sec-head"><h2>Space, shape and depth</h2><p>Everything sits on a 4&nbsp;px grid and most gaps are multiples of 8. Borders separate, shadows lift: a surface gets a shadow only when it floats above others (menus, dialogs, the widget).</p></div>
+    <div class="grid2">
+      <div><h3 class="sub">Spacing</h3><div id="space-list"></div></div>
+      <div>
+        <h3 class="sub">Radius</h3>
+        <div class="rad">
+          <div style="border-radius:4px">xs 4<br>badges</div><div style="border-radius:6px">sm 6<br>inputs</div><div style="border-radius:10px">md 10<br>buttons</div>
+          <div style="border-radius:14px">lg 14<br>cards</div><div style="border-radius:20px">xl 20<br>widget</div><div style="border-radius:999px;place-items:center">full</div>
+        </div>
+        <h3 class="sub">Page template</h3>
+        <div class="tpl" aria-label="Console page template"><div class="side">Sidebar 240 px, collapses to 64 px rail below 1280 and to a sheet below 768</div><div>Header 56: title, actions, Ctrl K</div><div>Content max 1240 px, 32 px gutters (16 on phones), sections 48 px apart</div></div>
+      </div>
+    </div>
+    <h3 class="sub">Elevation</h3>
+    <div class="elev">
+      <div style="border:1px solid var(--line)"><b>e0</b><small>Cards, tables: border only</small></div>
+      <div style="box-shadow:var(--e-1);border:1px solid var(--line)"><b>e1</b><small>Inputs, raised buttons</small></div>
+      <div style="box-shadow:var(--e-2)"><b>e2</b><small>Menus, popovers, toasts</small></div>
+      <div style="box-shadow:var(--e-3)"><b>e3</b><small>Dialogs, widget panel</small></div>
+    </div>
+    <div class="grid2" style="margin-top:var(--s-6);align-items:start">
+      <div class="scroll card"><table class="t"><thead><tr><th>Layer</th><th class="r">z-index</th></tr></thead><tbody>
+        <tr><td>Sticky table header, first column</td><td class="r num">10</td></tr><tr><td>App header</td><td class="r num">20</td></tr>
+        <tr><td>Dropdown, popover</td><td class="r num">40</td></tr><tr><td>Overlay</td><td class="r num">50</td></tr><tr><td>Dialog, drawer, command palette</td><td class="r num">60</td></tr>
+        <tr><td>Toast</td><td class="r num">70</td></tr><tr><td>Tooltip</td><td class="r num">80</td></tr><tr><td>Widget host on customer sites</td><td class="r num">2147483000</td></tr></tbody></table></div>
+      <div class="scroll card"><table class="t"><thead><tr><th>Breakpoint</th><th class="r">Min width</th><th>Console layout</th></tr></thead><tbody>
+        <tr><td>phone</td><td class="r num">0</td><td>One column, tables become cards</td></tr><tr><td>tablet</td><td class="r num">768</td><td>Sheet nav, two-column forms</td></tr>
+        <tr><td>laptop</td><td class="r num">1280</td><td>Rail or full sidebar</td></tr><tr><td>desktop</td><td class="r num">1536</td><td>Split views (playground, drawers)</td></tr></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== MOTION ============================== -->
+<style>
+.mo{display:grid;gap:var(--s-3)}
+.mo-row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:var(--s-4);align-items:center;font-size:13px}
+.track{height:36px;border-radius:var(--r-full);background:var(--bg-sunken);position:relative;border:1px solid var(--line-subtle)}
+.dot{position:absolute;top:5px;left:5px;width:24px;height:24px;border-radius:50%;background:var(--brand)}
+.mo.go .dot{left:calc(100% - 29px)}
+@media(max-width:700px){.mo-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="motion">
+  <div class="wrap">
+    <div class="sec-head"><h2>Motion</h2><p>Motion explains a change the person caused: something opened, saved, arrived. Feedback is fast, layout moves a little slower, nothing loops for attention. With reduced motion turned on, every transition becomes an instant state change.</p></div>
+    <div class="grid2">
+      <div>
+        <div class="mo" id="mo"></div>
+        <button class="btn secondary" type="button" id="mo-play" style="margin-top:var(--s-4)"><svg class="i sm"><use href="#i-refresh"/></svg>Play</button>
+      </div>
+      <ul class="rules">
+        <li>Hover, press, focus, toggles: 150 ms ease-out.</li>
+        <li>Menus and popovers: 200 ms, scale from 0.96 and fade, from their trigger.</li>
+        <li>Drawers, the widget panel, layout shifts: 280 to 360 ms ease-out; the widget uses the spring curve once on open.</li>
+        <li>Lists reveal with a 30 ms stagger, at most 8 items; the rest appear together.</li>
+        <li>Metric counters count up once on first view, 600 ms, never on refresh.</li>
+        <li>Streaming text appears as it arrives; the caret blinks at 1 Hz and stops when the answer ends.</li>
+        <li>Skeletons shimmer once per 1.6 s with a 6% tint; never spinners for content.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ICONS ============================== -->
+<style>
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s-2)}
+.icons div{display:grid;justify-items:center;gap:8px;padding:var(--s-4) var(--s-2);border-radius:var(--r-md);font-size:12px;color:var(--ink-2);border:1px solid transparent}
+.icons div:hover{border-color:var(--line);color:var(--ink)}
+.icons .i{width:24px;height:24px;color:var(--ink)}
+</style>
+<section class="sec" id="icons">
+  <div class="wrap">
+    <div class="sec-head"><h2>Icons</h2><p>Lucide, one family only: 24-unit grid, 1.75 stroke, round caps. 16&nbsp;px in dense tables, 20&nbsp;px in controls, 24&nbsp;px in empty states. Icons label actions together with text; an icon-only button always has an accessible name and a tooltip. The specimens below follow the same grid.</p></div>
+    <div class="icons" id="icon-grid"></div>
+  </div>
+</section>
+
+<!-- ============================== COMPONENTS ============================== -->
+<style>
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-md);font:500 var(--fs-2)/1 var(--font-sans);white-space:nowrap;transition:background var(--d-fast) var(--ease-out),box-shadow var(--d-fast),transform var(--d-instant),color var(--d-fast);user-select:none}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--brand);color:var(--on-brand);box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+.btn.primary:hover{background:var(--brand-hover)}.btn.primary:active{background:var(--brand-press)}
+.btn.secondary{background:var(--surface);color:var(--ink);box-shadow:var(--e-1),inset 0 0 0 1px var(--line)}
+.btn.secondary:hover{background:var(--surface-2);box-shadow:var(--e-1),inset 0 0 0 1px var(--line-strong)}
+.btn.ghost{color:var(--ink-2)}.btn.ghost:hover{background:var(--bg-sunken);color:var(--ink)}
+.btn.danger{background:var(--danger);color:#fff}.btn.danger:hover{filter:brightness(.94)}
+:root[data-theme=dark] .btn.danger{color:#1A0A05}
+.btn.sm{height:30px;padding:0 10px;font-size:13px;border-radius:8px}.btn.lg{height:44px;padding:0 18px;font-size:15px}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.is-loading{color:transparent!important;position:relative}
+.btn.is-loading::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--on-brand);border-right-color:transparent;animation:spin .7s linear infinite}
+.btn.is-done{background:var(--success)!important;color:#fff}
+:root[data-theme=dark] .btn.is-done{color:#06170E}
+@keyframes spin{to{transform:rotate(1turn)}}
+.row{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
+.comp{padding:var(--s-6);display:grid;gap:var(--s-4);align-content:start}
+.comp h3{font-size:var(--fs-3);font-weight:600}
+.comp>p{font-size:var(--fs-2);line-height:var(--lh-2);color:var(--ink-2)}
+.field{display:grid;gap:6px;font-size:var(--fs-2)}
+.field label{font-weight:500}
+.input{font:400 16px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-sm);height:40px;padding:0 12px;width:100%;transition:border-color var(--d-fast),box-shadow var(--d-fast)}
+.input:hover{border-color:var(--ink-3)}
+.input:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 24%,transparent)}
+.input.err{border-color:var(--danger)}
+.hint{font-size:13px;color:var(--ink-2)}.hint.err{color:var(--danger);display:flex;gap:6px;align-items:center}
+.switch{all:unset;cursor:pointer;width:36px;height:20px;border-radius:999px;background:var(--line-strong);position:relative;transition:background var(--d-fast)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform var(--d-base) var(--ease-spring)}
+.switch[aria-checked=true]{background:var(--brand)}.switch[aria-checked=true]::after{transform:translateX(16px)}
+.switch:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:var(--r-xs);font-size:12px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-neutral{background:var(--bg-sunken);color:var(--ink-2)}.b-info{background:var(--info-soft);color:var(--info)}
+.b-ok{background:var(--success-soft);color:var(--success)}.b-warn{background:var(--warning-soft);color:var(--warning)}.b-bad{background:var(--danger-soft);color:var(--danger)}
+.b-brand{background:var(--brand-soft);color:var(--brand-soft-ink)}
+.b-info.live::before{animation:pulse 1.6s var(--ease-in-out) infinite}
+@keyframes pulse{50%{opacity:.25}}
+.stat{padding:var(--s-5);display:grid;gap:4px}
+.stat .lbl{font-size:13px;color:var(--ink-2)}
+.stat .val{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em}
+.stat .delta{font-size:12px;font-weight:600}
+.stat svg.spark{width:100%;height:36px;margin-top:6px;overflow:visible}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
+.wf{display:grid;gap:6px;font-size:13px}
+.wf-row{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.wf-bar{height:14px;position:relative}
+.wf-bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--viz-2)}
+.wf-row.cache i{background:var(--viz-6)}.wf-row.llm i{background:var(--viz-1)}.wf-row.total i{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.wf-axis{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:10px;font-size:11px;color:var(--ink-3)}
+.wf-axis div{display:flex;justify-content:space-between}
+.layers{display:flex;flex-wrap:wrap;gap:6px}
+.layer{display:inline-flex;gap:6px;align-items:center;height:26px;padding:0 10px;border-radius:var(--r-full);font-size:12px;font-weight:500;border:1px solid var(--line);color:var(--ink-2)}
+.layer.hit{border-color:transparent;background:var(--success-soft);color:var(--success)}
+.layer b{font-weight:600}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:var(--n-900);color:var(--n-50);box-shadow:var(--e-2);font-size:var(--fs-2);line-height:var(--lh-2);max-width:380px}
+:root[data-theme=dark] .toast{background:var(--n-100);color:var(--n-900)}
+.toast .i{color:var(--rani-300);margin-top:1px}:root[data-theme=dark] .toast .i{color:var(--rani-600)}
+.toast button{all:unset;cursor:pointer;font-weight:600;margin-left:auto;padding-left:8px}
+.toast button:focus-visible{outline:2px solid var(--focus)}
+.sk{display:grid;gap:10px}
+.sk i{display:block;height:12px;border-radius:4px;background:linear-gradient(90deg,var(--bg-sunken) 0,color-mix(in srgb,var(--ink) 6%,var(--bg-sunken)) 40%,var(--bg-sunken) 80%) 0 0/300% 100%;animation:sh 1.6s linear infinite}
+@keyframes sh{to{background-position:-300% 0}}
+.empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:var(--s-6) var(--s-4)}
+.empty svg.ill{width:160px;height:auto}
+.empty p{max-width:34ch;color:var(--ink-2);font-size:var(--fs-2);line-height:var(--lh-2)}
+.upl{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-subtle);font-size:var(--fs-2)}
+.upl:last-child{border-bottom:0}
+.ring{width:32px;height:32px}
+.ring circle{fill:none;stroke-width:3}
+.ring .bgc{stroke:var(--line)}.ring .fg{stroke:var(--brand);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset var(--d-slow) var(--ease-out)}
+.upl .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upl .sub2{font-size:12px;color:var(--ink-2)}
+.palette{border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--e-3);border:1px solid var(--line);overflow:hidden}
+.palette .q{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line-subtle);color:var(--ink-2)}
+.palette .q span{color:var(--ink)}
+.palette ul{list-style:none;margin:0;padding:6px}
+.palette li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:var(--fs-2)}
+.palette li[aria-selected=true]{background:var(--brand-soft);color:var(--brand-soft-ink)}
+.kbd{margin-left:auto;font:500 11px/1 var(--font-mono);padding:4px 6px;border-radius:5px;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2)}
+.editor{font-family:var(--font-mono);font-size:13px;line-height:22px;background:var(--bg-sunken);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.var{font-family:var(--font-sans);font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--brand-soft);color:var(--brand-soft-ink)}
+.ed-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);gap:8px;flex-wrap:wrap}
+.tbl-demo td:first-child,.tbl-demo th:first-child{position:sticky;left:0;background:var(--surface);z-index:var(--z-sticky)}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wf-row>span:last-child{white-space:nowrap}
+@media(max-width:560px){.wf-row,.wf-axis{grid-template-columns:84px minmax(0,1fr) 68px;font-size:12px}}
+</style>
+<section class="sec" id="components">
+  <div class="wrap">
+    <div class="sec-head"><h2>Components</h2><p>Specimens of the core pieces, each shown in its real states. Every interactive element has hover, visible focus, pressed, loading and done states; try them with the mouse and with Tab.</p></div>
+
+    <div class="grid2">
+      <div class="card comp">
+        <h3>Buttons</h3>
+        <div class="row"><button class="btn primary" type="button">Publish prompt</button><button class="btn secondary" type="button"><svg class="i sm"><use href="#i-upload"/></svg>Upload</button><button class="btn ghost" type="button">Cancel</button><button class="btn danger" type="button">Delete document</button></div>
+        <div class="row"><button class="btn primary sm" type="button">Small</button><button class="btn primary" type="button">Default</button><button class="btn primary lg" type="button">Large</button><button class="btn secondary" type="button" aria-disabled="true">Unavailable</button></div>
+        <div class="row"><button class="btn primary" type="button" id="save-demo" style="min-width:132px">Save changes</button><span class="small muted">Click: loading, then confirmed, then back.</span></div>
+      </div>
+      <div class="card comp">
+        <h3>Fields</h3>
+        <div class="field"><label for="f-bot">Bot name</label><input class="input" id="f-bot" value="Acme Assistant"><span class="hint">Shown in the widget header and greetings.</span></div>
+        <div class="field"><label for="f-origin">Allowed origin</label><input class="input err" id="f-origin" value="https://acme.example/" aria-invalid="true" aria-describedby="f-origin-e"><span class="hint err" id="f-origin-e"><svg class="i sm"><use href="#i-alert"/></svg>Remove the trailing slash: origins are scheme, host and port only.</span></div>
+        <div class="row"><button class="switch" type="button" role="switch" aria-checked="true" id="sw1" aria-label="Show suggested questions"></button><label for="sw1" class="small">Show suggested questions</label></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Status and cache layers</h3>
+    <div class="grid2">
+      <div class="card comp">
+        <h3>Document status</h3>
+        <div class="row"><span class="badge b-neutral">Queued</span><span class="badge b-info live">Parsing</span><span class="badge b-info live">Embedding</span><span class="badge b-ok">Ready</span><span class="badge b-bad">Failed</span><span class="badge b-warn">Over quota</span><span class="badge b-brand">Draft</span></div>
+        <div id="uploads"></div>
+      </div>
+      <div class="card comp">
+        <h3>Playground: where the answer came from</h3>
+        <div class="layers"><span class="layer">FAQ exact</span><span class="layer">L1 exact</span><span class="layer">FAQ semantic <b class="num">0.81</b></span><span class="layer hit"><svg class="i sm"><use href="#i-check"/></svg>L2 semantic <b class="num">0.97</b></span><span class="layer">Retrieval</span></div>
+        <div class="wf" id="wf" aria-label="Stage timing waterfall"></div>
+        <p class="small muted">Sample timings for layout only; real numbers come from the playground's debug event.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">Overview stat cards</h3>
+    <div class="stats" id="stats"></div>
+
+    <h3 class="sub">Feedback, loading and emptiness</h3>
+    <div class="grid3">
+      <div class="card comp"><h3>Toast</h3><div class="toast" role="status"><svg class="i"><use href="#i-check"/></svg><span>Prompt published. New answers use version 7.</span><button type="button">Undo</button></div><p>Quiet, bottom right, 5 s, pauses on hover. Destructive actions offer Undo instead of a confirm dialog where the action can be reversed.</p></div>
+      <div class="card comp"><h3>Skeleton</h3><div class="sk" aria-hidden="true"><i style="width:40%"></i><i style="width:92%"></i><i style="width:84%"></i><i style="width:66%"></i></div><p>Skeletons copy the final layout's shapes so nothing jumps when data arrives.</p></div>
+      <div class="card comp">
+        <h3>Empty state</h3>
+        <div class="empty">
+          <svg class="ill" viewBox="0 0 160 110" aria-hidden="true">
+            <rect x="22" y="26" width="76" height="70" rx="10" fill="var(--bg-sunken)" stroke="var(--line)"/>
+            <rect x="34" y="16" width="76" height="70" rx="10" fill="var(--surface)" stroke="var(--line-strong)"/>
+            <path d="M48 38h44M48 50h36M48 62h40" stroke="var(--line-strong)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="118" cy="74" r="20" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="3"/>
+            <path d="M118 66v16M110 74h16" stroke="var(--brand)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <b>No documents yet</b>
+          <p>Upload a PDF, Word file or spreadsheet. The bot answers only from what you add here.</p>
+          <button class="btn primary sm" type="button"><svg class="i sm"><use href="#i-upload"/></svg>Upload documents</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Command palette and prompt editor</h3>
+    <div class="grid2">
+      <div class="palette" role="dialog" aria-label="Command palette specimen">
+        <div class="q"><svg class="i"><use href="#i-search"/></svg><span>re-ind</span><span class="kbd">Esc</span></div>
+        <ul role="listbox" aria-label="Results">
+          <li role="option" aria-selected="true"><svg class="i sm"><use href="#i-refresh"/></svg>Re-index all documents<span class="kbd">Enter</span></li>
+          <li role="option" aria-selected="false"><svg class="i sm"><use href="#i-file"/></svg>Refund policy.pdf</li>
+          <li role="option" aria-selected="false"><svg class="i sm"><use href="#i-sliders"/></svg>Settings: retrieval</li>
+          <li role="option" aria-selected="false"><svg class="i sm"><use href="#i-key"/></svg>Widget keys</li>
+        </ul>
+      </div>
+      <div class="card comp">
+        <h3>System prompt, draft of version 8</h3>
+        <div class="editor">You are <span class="var">{bot_name}</span>, the support assistant for Acme Cloud.
+Answer in <span class="var">{language}</span>. Be brief and friendly.
+If a question is outside <span class="var">{topics}</span>, say what you can help with.</div>
+        <div class="ed-foot"><span class="num">212 of 8,000 characters, 51 tokens</span><span>3 variables, all known</span></div>
+        <div class="row"><button class="btn secondary sm" type="button">Test this draft</button><button class="btn ghost sm" type="button">Compare with v7</button></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Dense table, phone-safe</h3>
+    <div class="card scroll">
+      <table class="t tbl-demo">
+        <thead><tr><th>Question</th><th>Outcome</th><th class="r">Asked</th><th class="r">p95</th><th>Language</th></tr></thead>
+        <tbody>
+          <tr><td>How do I get a refund on an annual plan?</td><td><span class="badge b-ok">Answered</span></td><td class="r num">184</td><td class="r num">1.9 s</td><td>English</td></tr>
+          <tr><td lang="bn">ইনভয়েস কোথায় পাব?</td><td><span class="badge b-ok">FAQ</span></td><td class="r num">121</td><td class="r num">0.1 s</td><td>Bangla</td></tr>
+          <tr><td>refund koto din e pabo?</td><td><span class="badge b-brand">Cache</span></td><td class="r num">96</td><td class="r num">0.1 s</td><td>Banglish</td></tr>
+          <tr><td>Do you support SAML login?</td><td><span class="badge b-warn">Not in knowledge base</span></td><td class="r num">37</td><td class="r num">0.4 s</td><td>English</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:8px">Sample analytics rows for the fictional Acme Cloud tenant. On phones the first column stays pinned while the rest scrolls.</p>
+  </div>
+</section>
+
+<!-- ============================== INVENTORY ============================== -->
+<style>
+.inv{columns:3 260px;column-gap:var(--s-8)}
+.inv section{break-inside:avoid;margin-bottom:var(--s-6)}
+.inv h3{font-size:var(--fs-2);font-weight:600;margin-bottom:6px}
+.inv ul{margin:0;padding:0;list-style:none;font-size:var(--fs-2);line-height:26px;color:var(--ink-2)}
+.inv li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:10px;vertical-align:middle;background:var(--line-strong)}
+.inv li.done::before{background:var(--brand)}
+</style>
+<section class="sec" id="inventory">
+  <div class="wrap">
+    <div class="sec-head"><h2>Component inventory</h2><p>Everything the console, widget and marketing site are built from. Pink dots are specified on this page; grey dots are specified in the written spec and built in Phase 5 with Storybook stories for every state, light and dark, Bangla and English.</p></div>
+    <div class="inv" id="inv"></div>
+  </div>
+</section>
+
+<!-- ============================== VOICE ============================== -->
+<style>
+.voice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+.vc{padding:var(--s-5);display:grid;gap:10px;font-size:var(--fs-2);line-height:var(--lh-2)}
+.vc .do,.vc .dont{display:flex;gap:8px;align-items:flex-start}
+.vc .do .i{color:var(--success)}.vc .dont .i{color:var(--danger)}
+.vc .dont span{color:var(--ink-2)}
+@media(max-width:760px){.voice{grid-template-columns:minmax(0,1fr)}}
+footer{padding-block:var(--s-10);border-top:1px solid var(--line-subtle);color:var(--ink-2);font-size:var(--fs-2)}
+footer .wrap{display:flex;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;align-items:center}
+</style>
+<section class="sec" id="voice">
+  <div class="wrap">
+    <div class="sec-head"><h2>Voice</h2><p>Plain verbs, sentence case, one job per sentence. An action keeps its name everywhere: the button says Publish, the toast says Published. Errors say what happened and what to do, without apology.</p></div>
+    <div class="voice">
+      <div class="card vc"><div class="do"><svg class="i sm"><use href="#i-check"/></svg><b>Upload failed: the file is 63 MB. The limit is 50 MB.</b></div><div class="dont"><svg class="i sm"><use href="#i-x"/></svg><span>Oops! Something went wrong with your upload.</span></div></div>
+      <div class="card vc" lang="bn"><div class="do"><svg class="i sm"><use href="#i-check"/></svg><b>এই প্রশ্নের উত্তর আমাদের তথ্যভান্ডারে নেই। আমি প্ল্যান, বিলিং আর API নিয়ে সাহায্য করতে পারি।</b></div><div class="dont"><svg class="i sm"><use href="#i-x"/></svg><span>দুঃখিত, কিছু একটা সমস্যা হয়েছে!</span></div></div>
+      <div class="card vc"><div class="do"><svg class="i sm"><use href="#i-check"/></svg><b>Connect a provider key to start answering.</b></div><div class="dont"><svg class="i sm"><use href="#i-x"/></svg><span>No LLM provider configured in gateway settings.</span></div></div>
+      <div class="card vc"><div class="do"><svg class="i sm"><use href="#i-check"/></svg><b>Estimated balance, from usage since 1 Dec</b></div><div class="dont"><svg class="i sm"><use href="#i-x"/></svg><span>Balance</span></div></div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>OneChat design system, draft D0 for approval, 9 December 2026</span><span>Fonts load from Google Fonts here; production self-hosts subsets.</span></div></footer>
+
+<script>
+{
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- theme + language ---------- */
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme(pref) {
+    const dark = pref === "dark" || (pref === "system" && mq.matches);
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    root.setAttribute("data-pref", pref);
+    $$("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === pref)));
+    try { localStorage.setItem("oc-theme", pref); } catch (e) {}
+    paintColours();
+  }
+  $$("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+  mq.addEventListener("change", () => { if (root.getAttribute("data-pref") === "system") applyTheme("system"); });
+  function applyLang(l) {
+    root.setAttribute("data-lang", l);
+    $$("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === l)));
+    try { localStorage.setItem("oc-lang", l); } catch (e) {}
+    playWidget();
+  }
+  $$("[data-set-lang]").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.setLang)));
+  $$("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === (root.getAttribute("data-pref") || "system"))));
+  $$("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === root.getAttribute("data-lang"))));
+
+  /* ---------- contrast helpers ---------- */
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+  function rgb(c) {
+    const p = document.createElement("i"); p.style.color = c; document.body.appendChild(p);
+    const m = getComputedStyle(p).color.match(/[\d.]+/g).map(Number); p.remove(); return m.slice(0, 3);
+  }
+  function lum([r, g, b]) { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }
+  function ratio(a, b) { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  const fmt = r => r.toFixed(2);
+
+  /* ---------- ramps ---------- */
+  const raniSteps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+  const nSteps = [0, 25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+  function ramp(el, prefix, steps) {
+    el.innerHTML = steps.map(s => {
+      const c = css(`--${prefix}-${s}`);
+      const onW = ratio(c, "#FFFFFF"), onB = ratio(c, "#18161C");
+      const ink = onW >= onB ? "#FFFFFF" : "#18161C";
+      return `<div class="sw num" style="background:${c};color:${ink}"><b>${s}</b><span>${c.toUpperCase()}<br><span class="cr">${fmt(Math.max(onW, onB))}:1 ${onW >= onB ? "white" : "ink"}</span></span></div>`;
+    }).join("");
+  }
+
+  /* ---------- token table ---------- */
+  const tokens = [
+    ["--ink", "Body text", "--bg"], ["--ink-2", "Secondary text", "--bg"], ["--ink-3", "Hints, placeholders", "--surface"],
+    ["--brand", "Links, primary actions", "--bg"], ["--on-brand", "Text on primary buttons", "--brand"],
+    ["--brand-soft-ink", "Text on brand-soft", "--brand-soft"], ["--success", "Success text", "--success-soft"],
+    ["--warning", "Warning text", "--warning-soft"], ["--danger", "Error text", "--danger-soft"], ["--info", "Info text", "--info-soft"],
+    ["--line-strong", "Input borders (3:1 for controls)", "--surface"]
+  ];
+  function themed(theme, name) {
+    const saved = root.getAttribute("data-theme"); root.setAttribute("data-theme", theme);
+    const v = getComputedStyle(root).getPropertyValue(name).trim();
+    const c = rgb(v.startsWith("var(") ? css(v.slice(4, -1)) : v);
+    root.setAttribute("data-theme", saved); return `rgb(${c.join(",")})`;
+  }
+  function table() {
+    $("#tok-table tbody").innerHTML = tokens.map(([fg, use, bg]) => {
+      const lf = themed("light", fg), lb = themed("light", bg), df = themed("dark", fg), db = themed("dark", bg);
+      const need = fg === "--line-strong" ? 3 : 4.5;
+      const lr = ratio(lf, lb), dr = ratio(df, db);
+      const verdict = r => `<span class="pill ${r >= need ? "ok" : "no"}">${fmt(r)} ${r >= 7 && need === 4.5 ? "AAA" : r >= need ? "AA" : "fail"}</span>`;
+      return `<tr><td class="mono">${fg}</td><td>${esc(use)}</td><td><span class="chip" style="background:${lf}"></span></td><td><span class="chip" style="background:${df}"></span></td><td class="r num">${verdict(lr)}</td><td class="r num">${verdict(dr)}</td></tr>`;
+    }).join("");
+  }
+  function paintColours() {
+    ramp($("#ramp-rani"), "rani", raniSteps);
+    ramp($("#ramp-n"), "n", nSteps);
+    $("#viz-strip").innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<span style="background:var(--viz-${i})" title="Series ${i}"></span>`).join("");
+  }
+
+  /* ---------- type scale ---------- */
+  const scale = [
+    [6, "Display", 600, "Answers from your own documents", "আপনার নথি থেকেই উত্তর"],
+    [5, "Title", 600, "Refund policy, version 3", "রিফান্ড নীতি, সংস্করণ ৩"],
+    [4, "Section", 600, "Documents and sources", "নথি ও উৎস"],
+    [3, "Body", 400, "The Growth plan includes five agents and 10,000 messages a month.", "গ্রোথ প্ল্যানে ৫ জন এজেন্ট এবং মাসে ১০,০০০ মেসেজ অন্তর্ভুক্ত।"],
+    [2, "UI", 400, "Uploaded 2 minutes ago by Nadia", "২ মিনিট আগে নাদিয়া আপলোড করেছেন"],
+    [1, "Caption", 500, "Page 3, Refunds > Annual plans", "পৃষ্ঠা ৩, রিফান্ড > বার্ষিক প্ল্যান"]
+  ];
+  $("#scale").innerHTML = scale.map(([n, name, w, en, bn]) =>
+    `<div class="scale-row"><div class="meta"><b>${name}</b><span class="num">step ${n}</span><br><span class="num" data-enmeta="${n}"></span><br><span class="num" lang="bn" data-bnmeta="${n}"></span></div>
+     <div style="font-size:var(--fs-${n});line-height:var(--lh-${n});font-weight:${w};${n >= 5 ? "letter-spacing:-.02em" : ""}">${esc(en)}</div>
+     <div lang="bn" style="font-size:var(--fs-${n});line-height:var(--lh-${n});font-weight:${w}">${esc(bn)}</div></div>`).join("");
+  $$("[data-enmeta]").forEach(el => { const n = el.dataset.enmeta, cs = getComputedStyle(el); el.textContent = `EN ${cs.getPropertyValue("--fs-" + n).trim()} / ${cs.getPropertyValue("--lh-" + n).trim()}`; });
+  $$("[data-bnmeta]").forEach(el => { const n = el.dataset.bnmeta, cs = getComputedStyle(el); el.textContent = `BN ${cs.getPropertyValue("--fs-" + n).trim()} / ${cs.getPropertyValue("--lh-" + n).trim()}`; });
+
+  /* ---------- spacing ---------- */
+  const sp = [[1, 4], [2, 8], [3, 12], [4, 16], [5, 20], [6, 24], [8, 32], [10, 40], [12, 48], [16, 64], [20, 80]];
+  $("#space-list").innerHTML = sp.map(([k, v]) => `<div class="space-row"><span class="mono">s-${k}</span><span class="num muted">${v} px</span><i style="width:${v * 3}px;max-width:100%"></i></div>`).join("");
+
+  /* ---------- motion ---------- */
+  const mo = [["Fast 150 ms", "--d-fast", "--ease-out", "ease-out"], ["Base 200 ms", "--d-base", "--ease-out", "ease-out"], ["Slow 280 ms", "--d-slow", "--ease-out", "ease-out"], ["Layout 360 ms", "--d-layout", "--ease-in-out", "in-out"], ["Spring 360 ms", "--d-layout", "--ease-spring", "spring, once"]];
+  $("#mo").innerHTML = mo.map(([l, d, e, en]) => `<div class="mo-row"><span>${l}</span><div class="track"><span class="dot" style="transition:left var(${d}) var(${e})"></span></div><span class="muted mono">${en}</span></div>`).join("");
+  $("#mo-play").addEventListener("click", () => $("#mo").classList.toggle("go"));
+
+  /* ---------- icons ---------- */
+  const icons = ["search", "upload", "file", "message", "check", "x", "alert", "zap", "db", "clock", "globe", "key", "layers", "copy", "up", "down", "send", "users", "sliders", "cmd", "refresh", "shield", "maximize", "chev"];
+  const iconNames = { db: "database", up: "thumbs-up", down: "thumbs-down", cmd: "command", chev: "chevron-right", alert: "triangle-alert", message: "message-circle", file: "file-text" };
+  $("#icon-grid").innerHTML = icons.map(n => `<div><svg class="i"><use href="#i-${n}"/></svg><span>${iconNames[n] || n}</span></div>`).join("");
+
+  /* ---------- uploads ---------- */
+  const ups = [["Refund policy.pdf", "2.1 MB, 6 pages", 100, "b-ok", "Ready"], ["Price list.csv", "84 KB, 3 sheets", 64, "b-info live", "Embedding"], ["Onboarding guide.docx", "1.4 MB", 22, "b-info live", "Parsing"], ["Scanned contract.tiff", "Bangla OCR confidence 41%", 100, "b-bad", "Failed"]];
+  const C = 2 * Math.PI * 13;
+  $("#uploads").innerHTML = ups.map(([n, m, p, cls, st]) => `<div class="upl"><svg class="ring" viewBox="0 0 32 32" aria-label="${p}% processed"><circle class="bgc" cx="16" cy="16" r="13"/><circle class="fg" cx="16" cy="16" r="13" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}" ${cls === "b-bad" ? 'style="stroke:var(--danger)"' : cls === "b-ok" ? 'style="stroke:var(--success)"' : ""}/></svg><div><div class="nm">${esc(n)}</div><div class="sub2">${esc(m)}</div></div><span class="badge ${cls}">${st}</span></div>`).join("");
+
+  /* ---------- waterfall ---------- */
+  const stages = [["Cache", 0, 3, "cache"], ["Embed", 3, 31, ""], ["Search", 34, 42, ""], ["Rerank", 76, 0, ""], ["LLM first token", 76, 640, "llm"], ["LLM complete", 716, 864, "llm"], ["Total", 0, 1580, "total"]];
+  const max = 1600;
+  $("#wf").innerHTML = stages.map(([l, s, d, c]) => `<div class="wf-row ${c}"><span>${l}</span><div class="wf-bar"><i style="left:${s / max * 100}%;width:max(${d ? 2 : 0}px,${d / max * 100}%)"></i></div><span class="num" style="text-align:right">${d ? d.toLocaleString("en-US") + " ms" : "off"}</span></div>`).join("")
+    + `<div class="wf-axis"><span></span><div class="num"><span>0</span><span>800</span><span>1,600 ms</span></div><span></span></div>`;
+
+  /* ---------- stats with sparklines ---------- */
+  const st = [["Questions this week", 4812, "+12.4%", "ok", [31, 34, 33, 40, 38, 44, 47, 52, 49, 55, 58, 61]],
+    ["Answered without the LLM", 41, "+6.0 pts", "ok", [22, 24, 27, 29, 30, 32, 34, 35, 37, 38, 40, 41], "%"],
+    ["p95 answer time", 2.8, "-0.4 s", "ok", [4.1, 3.9, 3.7, 3.8, 3.5, 3.4, 3.2, 3.1, 3.0, 2.9, 2.9, 2.8], " s"],
+    ["Not in knowledge base", 96, "+18", "warn", [60, 64, 62, 70, 72, 75, 74, 80, 84, 88, 91, 96]]];
+  $("#stats").innerHTML = st.map(([l, v, d, tone, series, unit = ""], i) => {
+    const mn = Math.min(...series), mx = Math.max(...series), W = 200, H = 36;
+    const pts = series.map((y, j) => [j / (series.length - 1) * W, H - 3 - (y - mn) / ((mx - mn) || 1) * (H - 6)]);
+    const path = pts.map((p, j) => (j ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const last = pts[pts.length - 1];
+    return `<div class="card stat"><span class="lbl">${esc(l)}</span><span class="val num" data-count="${v}" data-unit="${unit}">${v.toLocaleString("en-US")}${unit}</span>
+      <span class="delta" style="color:var(--${tone === "ok" ? "success" : "warning"})">${d} vs last week</span>
+      <svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path} L${W} ${H} L0 ${H} Z" fill="color-mix(in srgb,var(--viz-1) 12%,transparent)"/><path d="${path}" fill="none" stroke="var(--viz-1)" stroke-width="1.75" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="var(--viz-1)"/></svg></div>`;
+  }).join("");
+  $("#stats").insertAdjacentHTML("afterend", '<p class="small muted" style="margin-top:8px">Sample figures for the fictional Acme Cloud tenant.</p>');
+  if (!reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      const el = e.target, end = parseFloat(el.dataset.count), unit = el.dataset.unit, dec = String(end).includes(".") ? 1 : 0, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 600), v = end * (1 - (1 - k) ** 3); el.textContent = v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + unit; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: .6 });
+    $$("[data-count]").forEach(el => io.observe(el));
+  }
+
+  /* ---------- inventory ---------- */
+  const inv = {
+    "Foundations": [["Design tokens (CSS variables + Tailwind preset)", 1], ["Light and dark themes, no-flash boot", 1], ["Bangla type adjustments", 1], ["Icon set", 1], ["Focus ring", 1]],
+    "Actions": [["Button: primary, secondary, ghost, danger", 1], ["Icon button with tooltip", 0], ["Split button", 0], ["Copy button", 0], ["Keyboard shortcut hint", 1]],
+    "Inputs": [["Text field, textarea", 1], ["Select, combobox", 0], ["Switch", 1], ["Checkbox, radio", 0], ["Segmented control", 1], ["Slider (thresholds)", 0], ["Colour picker (branding)", 0], ["File drop zone", 0], ["Tag input (origins, aliases)", 0], ["Code / prompt editor with variable chips", 1]],
+    "Display": [["Badge, status dot", 1], ["Stat card with sparkline", 1], ["Table: sort, filter, sticky first column, bulk select", 1], ["Card list (tables on phones)", 0], ["Chart: line, bar, stacked area", 0], ["Latency waterfall", 1], ["Cache layer chips", 1], ["Diff viewer (prompt versions)", 0], ["Chunk inspector", 0], ["Progress ring", 1], ["Avatar, logo tile", 0], ["Masked secret with last four", 0]],
+    "Feedback": [["Toast with undo", 1], ["Inline validation", 1], ["Skeletons per layout", 1], ["Empty states with illustration", 1], ["Error, offline, over-quota, no-permission states", 0], ["Banner (plan, maintenance)", 0]],
+    "Navigation and overlays": [["App shell: sidebar, rail, header", 0], ["Command palette", 1], ["Tabs", 0], ["Breadcrumbs", 0], ["Drawer (detail views)", 0], ["Dialog (only for irreversible actions)", 0], ["Popover, dropdown menu", 0], ["Tooltip", 0]],
+    "Widget": [["Launcher with entrance", 0], ["Panel, full screen on phones", 0], ["Message, streaming caret", 1], ["Status line (searching)", 1], ["Source chips", 1], ["Suggested questions", 1], ["Feedback and copy", 1], ["Composer", 1], ["Powered-by line", 1]],
+    "Marketing": [["Hero with live widget demo", 0], ["Feature row", 0], ["Pricing table", 0], ["FAQ accordion", 0], ["Footer", 0]]
+  };
+  $("#inv").innerHTML = Object.entries(inv).map(([g, items]) => `<section><h3>${esc(g)}</h3><ul>${items.map(([n, d]) => `<li class="${d ? "done" : ""}">${esc(n)}</li>`).join("")}</ul></section>`).join("");
+
+  /* ---------- save button states ---------- */
+  const save = $("#save-demo");
+  save.addEventListener("click", () => {
+    if (save.classList.contains("is-loading")) return;
+    save.classList.add("is-loading"); save.setAttribute("aria-busy", "true");
+    setTimeout(() => { save.classList.remove("is-loading"); save.classList.add("is-done"); save.removeAttribute("aria-busy"); save.textContent = "Saved"; }, 900);
+    setTimeout(() => { save.classList.remove("is-done"); save.textContent = "Save changes"; }, 2400);
+  });
+  $("#sw1").addEventListener("click", e => { const b = e.currentTarget; b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true")); });
+
+  /* ---------- widget streaming demo ---------- */
+  const answers = {
+    en: "The Growth plan costs ৳4,900 per month, or ৳49,000 a year when billed annually. It includes 5 agents and 10,000 messages a month.",
+    bn: "গ্রোথ প্ল্যানের দাম প্রতি মাসে ৳৪,৯০০, বার্ষিক বিলিংয়ে বছরে ৳৪৯,০০০। এতে ৫ জন এজেন্ট এবং মাসে ১০,০০০ মেসেজ অন্তর্ভুক্ত।"
+  };
+  let timer = null;
+  function playWidget() {
+    const lang = root.getAttribute("data-lang") === "bn" ? "bn" : "en";
+    const out = $(`#w-ans-${lang}`), status = $(`#w-status-${lang}`), src = $(`#w-src-${lang}`), acts = $(`#w-acts-${lang}`);
+    if (!out) return;
+    clearInterval(timer);
+    const text = answers[lang];
+    src.hidden = true; acts.hidden = true;
+    if (reduce) { status.hidden = true; out.textContent = text; src.hidden = false; acts.hidden = false; return; }
+    out.textContent = ""; status.hidden = false; out.classList.add("streaming");
+    const chars = [...text]; let i = 0;
+    setTimeout(() => {
+      status.hidden = true;
+      timer = setInterval(() => {
+        i += 2; out.textContent = chars.slice(0, i).join("");
+        if (i >= chars.length) { clearInterval(timer); out.classList.remove("streaming"); src.hidden = false; acts.hidden = false; }
+      }, 24);
+    }, 900);
+  }
+  $$("[data-replay]").forEach(b => b.addEventListener("click", playWidget));
+
+  const cvdSample = `<div class="row"><button class="btn primary sm" type="button" tabindex="-1">Publish</button><button class="btn danger sm" type="button" tabindex="-1">Delete</button></div>
+    <div class="row"><span class="badge b-brand">Draft</span><span class="badge b-bad">Failed</span><span class="badge b-warn">Over quota</span></div>`;
+  $("#cvd-grid").innerHTML = [["Normal vision", ""], ["Protanopia", "url(#f-protan)"], ["Deuteranopia", "url(#f-deutan)"], ["Tritanopia", "url(#f-tritan)"]]
+    .map(([l, f]) => `<div class="cvd-cell"><b>${l}</b><div style="filter:${f || "none"}" aria-hidden="${f ? "true" : "false"}">${cvdSample}</div></div>`).join("");
+  paintColours(); table(); playWidget();
+}
+</script>
+</body>
+</html>

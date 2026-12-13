@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161 37" width="161" height="37" role="img" aria-labelledby="t">
+  <title id="t">OneChat</title>
+  <g transform="translate(-3.6111 8.0000) scale(0.888889)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="#A8156A" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="#A8156A" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="#A8156A"/><circle cx="17" cy="13.5" r="3" fill="#A8156A"/></g>
+  <g fill="none" stroke="#18161C" stroke-width="4">
+    <path d="M28.5 30 V18 A8 8 0 0 1 44.5 18 V30"/>
+    <path d="M53.5 20 H69.5 A8 8 0 1 0 67.16 25.66"/>
+    <path d="M92.16 14.34 A8 8 0 1 0 92.16 25.66"/>
+    <path d="M99.5 2 V30 M99.5 18 A8 8 0 0 1 115.5 18 V30"/>
+    <circle cx="132.5" cy="20" r="8"/><path d="M140.5 12 V30"/>
+    <path d="M150.5 4 V24 A6 6 0 0 0 156.5 30 H158.5 M145.5 12 H157.5"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+# Shell scripts and config run inside Linux containers: always keep Unix line endings,
+# even when the repository is checked out on Windows.
+*.sh      text eol=lf
+*.py      text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+Caddyfile text eol=lf
+Dockerfile* text eol=lf
+*.env.example text eol=lf
+.env.example text eol=lf
+*.png  binary
+*.woff2 binary

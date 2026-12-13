@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "bot_name": "Acme Assistant",
+    "default_language": "bn",
+    "topics": {
+      "en": "hosting plans and prices, billing and refunds, domains, SSL, email, backups, security, data centres and support",
+      "bn": "হোস্টিং প্ল্যান ও দাম, বিলিং ও রিফান্ড, ডোমেইন, SSL, ইমেইল, ব্যাকআপ, নিরাপত্তা, ডেটা সেন্টার ও সাপোর্ট"
+    }
+  },
+  "glossary": [
+    {"canonical": "Starter plan", "variants_en": ["starter"], "variants_roman": ["starter plan", "startar"], "variants_bn": ["স্টার্টার", "স্টার্টার প্ল্যান"], "expand_bn": "স্টার্টার প্ল্যান", "expand_en": "Starter plan", "in_scope": true},
+    {"canonical": "Growth plan", "variants_en": ["growth"], "variants_roman": ["groth", "growth plan"], "variants_bn": ["গ্রোথ", "গ্রোথ প্ল্যান"], "expand_bn": "গ্রোথ প্ল্যান", "expand_en": "Growth plan", "in_scope": true},
+    {"canonical": "Business plan", "variants_en": ["business"], "variants_roman": ["bijnes", "business plan"], "variants_bn": ["বিজনেস", "বিজনেস প্ল্যান"], "expand_bn": "বিজনেস প্ল্যান", "expand_en": "Business plan", "in_scope": true},
+    {"canonical": "refund", "variants_en": ["refunds", "money back", "reimbursement"], "variants_roman": ["ferot", "taka ferot", "refund"], "variants_bn": ["রিফান্ড", "টাকা ফেরত", "ফেরত"], "expand_bn": "রিফান্ড ফেরত", "expand_en": "refund policy", "in_scope": true},
+    {"canonical": "backup", "variants_en": ["backups", "restore", "snapshot"], "variants_roman": ["backup", "bakap"], "variants_bn": ["ব্যাকআপ", "রিস্টোর"], "expand_bn": "ব্যাকআপ রিস্টোর", "expand_en": "backups restore", "in_scope": true},
+    {"canonical": "SSL certificate", "variants_en": ["ssl", "https", "certificate"], "variants_roman": ["ssl certificate", "sertificate"], "variants_bn": ["এসএসএল", "সার্টিফিকেট"], "expand_bn": "SSL সার্টিফিকেট", "expand_en": "SSL certificate", "in_scope": true},
+    {"canonical": "invoice", "variants_en": ["invoices", "bill", "receipt"], "variants_roman": ["bill", "invoice", "roshid"], "variants_bn": ["ইনভয়েস", "বিল", "রসিদ"], "expand_bn": "ইনভয়েস রসিদ", "expand_en": "invoice", "in_scope": true},
+    {"canonical": "support", "variants_en": ["help desk", "customer service", "ticket"], "variants_roman": ["support", "sohayota", "sahajjo"], "variants_bn": ["সাপোর্ট", "সহায়তা", "টিকিট"], "expand_bn": "সাপোর্ট সহায়তা টিকিট", "expand_en": "support ticket", "in_scope": true},
+    {"canonical": "data centre", "variants_en": ["data center", "datacenter", "region", "server location"], "variants_roman": ["data center"], "variants_bn": ["ডেটা সেন্টার"], "expand_bn": "ডেটা সেন্টার", "expand_en": "data centre", "in_scope": true},
+    {"canonical": "bKash", "variants_en": ["bkash"], "variants_roman": ["bikash"], "variants_bn": ["বিকাশ"], "expand_bn": "বিকাশ", "expand_en": "bKash", "in_scope": true},
+    {"canonical": "nameserver", "variants_en": ["nameservers", "dns", "name server"], "variants_roman": [], "variants_bn": ["নেমসার্ভার"], "expand_bn": "নেমসার্ভার", "expand_en": "nameservers DNS", "in_scope": true}
+  ],
+  "entity_patterns": [
+    {"name": "invoice", "kind": "regex", "pattern": "\\bINV[-\\s]?\\d{6}\\b", "normalize": "upper_nospace", "mode": "boost", "boost": 3.0},
+    {"name": "ticket", "kind": "regex", "pattern": "\\bTKT[-\\s]?\\d{4,6}\\b", "normalize": "upper_nospace", "mode": "boost", "boost": 3.0},
+    {"name": "datacentre", "kind": "regex", "pattern": "\\bDC[-\\s]?\\d\\b", "normalize": "upper_nospace", "mode": "boost", "boost": 3.0},
+    {"name": "plan", "kind": "keywords", "keywords": ["Starter", "Growth", "Business"], "normalize": "lower", "mode": "boost", "boost": 2.0}
+  ],
+  "faq": [
+    {"question_en": "Do you offer a free trial?", "answer_en": "There is no free trial, but monthly plans can be refunded within 7 days of the first payment.",
+     "question_bn": "ফ্রি ট্রায়াল আছে কি?", "answer_bn": "ফ্রি ট্রায়াল নেই, তবে মাসিক প্ল্যানে প্রথম পেমেন্টের ৭ দিনের মধ্যে রিফান্ড চাওয়া যায়।"},
+    {"question_en": "Can I host a WordPress site?", "answer_en": "Yes. Every plan supports WordPress, and you can install it with one click from Websites > Apps.",
+     "question_bn": "ওয়ার্ডপ্রেস সাইট হোস্ট করা যাবে?", "answer_bn": "হ্যাঁ। সব প্ল্যানে ওয়ার্ডপ্রেস চলে, এবং Websites > Apps থেকে এক ক্লিকে ইনস্টল করা যায়।"},
+    {"question_en": "Which PHP versions are available?", "answer_en": "PHP 8.1, 8.2 and 8.3 are available. Change the version per website in Websites > PHP.",
+     "question_bn": "কোন কোন PHP ভার্সন পাওয়া যায়?", "answer_bn": "PHP 8.1, 8.2 ও 8.3 পাওয়া যায়। প্রতিটি ওয়েবসাইটের ভার্সন Websites > PHP থেকে বদলানো যায়।"}
+  ]
+}

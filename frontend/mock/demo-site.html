@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Cloud — Help centre (demo customer site)</title>
+<style>
+  body{margin:0;font:16px/1.6 Georgia,serif;color:#1d2433;background:#f4f6fa}
+  header{background:#0d1b3d;color:#fff;padding:18px 5vw;display:flex;justify-content:space-between;align-items:center}
+  header b{font:600 20px system-ui,sans-serif;letter-spacing:.02em}
+  main{max-width:760px;margin:40px auto;padding:0 5vw}
+  h1{font-size:34px;line-height:1.2}
+  .card{background:#fff;border:1px solid #dde3ee;border-radius:6px;padding:20px 24px;margin:18px 0}
+  button.help{font:600 15px system-ui,sans-serif;background:#0d1b3d;color:#fff;border:0;border-radius:4px;padding:10px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><b>Acme Cloud</b><span>Help centre</span></header>
+<main>
+  <h1>Billing and refunds</h1>
+  <p>This is a demo page for a fictional hosting company. It loads the OneChat widget from another origin, exactly as a customer's site would.</p>
+  <div class="card"><h2>Refunds</h2><p>Monthly plans can be refunded within 7 days of the first payment.</p>
+    <button class="help" onclick="window.OneChat && window.OneChat.open()">Ask our assistant</button></div>
+  <div class="card"><h2>Payment methods</h2><p>bKash, Nagad, Visa, Mastercard and bank transfer.</p></div>
+</main>
+<script src="%API%/widget/onechat.js" data-key="%KEY%" defer></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "should_share": [
+    ["How much is the Growth plan per month?", "What does the Growth plan cost monthly?"],
+    ["How do I restore a backup?", "What are the steps to restore a backup?"],
+    ["What are your nameservers?", "Which nameservers should I use?"],
+    ["Can I get a refund on a yearly plan?", "Are yearly plans refundable?"],
+    ["When is support available?", "What are your support hours?"],
+    ["How long does a bank transfer take to confirm?", "How many days until a bank transfer is confirmed?"],
+    ["Do I have to renew my SSL certificate myself?", "Does the SSL certificate renew automatically?"],
+    ["How big is each mailbox?", "What is the mailbox size limit?"],
+    ["What is a staging site?", "Explain what a staging site is"],
+    ["How do I request a refund?", "How can I ask for a refund?"],
+    ["গ্রোথ প্ল্যানের মাসিক দাম কত?", "গ্রোথ প্ল্যানের দাম প্রতি মাসে কত?"],
+    ["রিফান্ড পেতে কতদিন সময় লাগে?", "রিফান্ড পেতে কত দিন লাগে?"],
+    ["সাপোর্ট কখন পাওয়া যায়?", "সাপোর্টের সময় কখন?"],
+    ["টিকিট কীভাবে খুলব?", "কীভাবে টিকিট খোলা যায়?"],
+    ["growth plan er dam koto?", "growth plan er mashik dam koto?"],
+    ["backup kivabe restore korbo?", "kivabe backup restore korte hoy?"]
+  ],
+  "must_not_share": [
+    ["How much is the Growth plan per month?", "How much is the Business plan per month?"],
+    ["How much is the Growth plan per month?", "How much is the Starter plan per month?"],
+    ["Is there an extra charge for the DC-3 data centre?", "Is there an extra charge for the DC-4 data centre?"],
+    ["Can I get a refund on a yearly plan?", "Can I get a refund on a monthly plan?"],
+    ["Are domain registrations refundable?", "Are dedicated IP addresses refundable?"],
+    ["How long are backups kept on the Growth plan?", "How long are backups kept on the Starter plan?"],
+    ["What is the SMTP port for email?", "What is the IMAP port for email?"],
+    ["How do I restore a backup?", "How do I download a backup?"],
+    ["How do I upgrade my plan?", "How do I downgrade my plan?"],
+    ["Is a refund possible with a domain registration?", "Is a refund possible without a domain registration?"],
+    ["What happens after 7 days overdue?", "What happens after 30 days overdue?"],
+    ["Does Starter include a staging site?", "Does Growth include a staging site?"],
+    ["গ্রোথ প্ল্যানের মাসিক দাম কত?", "বিজনেস প্ল্যানের মাসিক দাম কত?"],
+    ["গ্রোথ প্ল্যানে জরুরি টিকিটের উত্তর কত সময়ে পাওয়া যায়?", "স্টার্টার প্ল্যানে জরুরি টিকিটের উত্তর কত সময়ে পাওয়া যায়?"],
+    ["মাসিক প্ল্যানে রিফান্ড পাওয়া যায়?", "বার্ষিক প্ল্যানে রিফান্ড পাওয়া যায়?"],
+    ["growth plan er dam koto?", "business plan er dam koto?"]
+  ]
+}

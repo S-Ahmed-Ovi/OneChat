@@ -1,0 +1,17 @@
+.env
+infra/.env
+*.pem
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+node_modules/
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/tests/screens/

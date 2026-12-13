@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration guide · OneChat</title>
+<meta name="description" content="Add the OneChat chat assistant to any website: plain HTML, WordPress, Shopify, React, Next.js and Google Tag Manager. Allowed sites, JavaScript controls, styling and troubleshooting.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-lang-fixed="en">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="OneChat home">
+      <svg viewBox="0 0 40 37" aria-hidden="true"><g transform="translate(2 4)"><circle cx="17" cy="13.5" r="9" fill="none" stroke="var(--brand)" stroke-width="4.5"/><path d="M9.2 18 C6.5 22.5 6.8 27 10.8 28.4" fill="none" stroke="var(--brand)" stroke-width="4.5"/><circle cx="12.4" cy="28.5" r="2.7" fill="var(--brand)"/><circle cx="17" cy="13.5" r="3" fill="var(--brand)"/></g></svg>
+      OneChat
+    </a>
+    <nav aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#features">Features</a>
+      <a href="/docs/" aria-current="page">Guide</a>
+      <a href="/#pricing">Pricing</a>
+    </nav>
+    <div class="actions">
+      <a class="btn quiet small signin" href="/app/">Sign in</a>
+      <a class="btn primary small" href="/app/#/signup">Create a workspace</a>
+      <button type="button" class="btn quiet small menu-btn" aria-expanded="false" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <aside class="toc" aria-label="On this page">
+    <b>On this page</b>
+    <a href="#start">Before you start</a>
+    <a href="#workspace">1. Create a workspace</a>
+    <a href="#knowledge">2. Add your knowledge</a>
+    <a href="#key">3. Create a website key</a>
+    <a href="#code">4. Add the code</a>
+    <a href="#platforms">Platform steps</a>
+    <a href="#test">5. Test and go live</a>
+    <a href="#style">Look and voice</a>
+    <a href="#api">JavaScript controls</a>
+    <a href="#csp">Content Security Policy</a>
+    <a href="#limits">Limits visitors may see</a>
+    <a href="#privacy">Visitor privacy</a>
+    <a href="#trouble">Troubleshooting</a>
+  </aside>
+
+  <main id="main" class="doc">
+    <h1>Integration guide</h1>
+    <p>Add the OneChat assistant to your website. It takes one line of code and works with any site that lets you add a script: plain HTML, WordPress, Shopify, React, Next.js, Google Tag Manager and more.</p>
+
+    <h2 id="start">Before you start</h2>
+    <ul>
+      <li>A OneChat workspace that has been approved. The console shows <strong>Active</strong> under your workspace name.</li>
+      <li>Some knowledge added: documents, a website or FAQs.</li>
+      <li>Access to edit your website's pages or theme.</li>
+      <li>The exact address of your site, for example <code>https://www.example.com</code>. The address with <code>www</code> and without it count as different sites.</li>
+    </ul>
+
+    <h2 id="workspace">1. Create a workspace</h2>
+    <p>Go to <a href="/app/#/signup">Create a workspace</a>, enter your business name, your name, email and a password, choose a plan and accept the data-processing notice. You can sign in straight away and look around. A OneChat administrator reviews the workspace; once it is approved, everything unlocks.</p>
+    <div class="callout"><p>OneChat does not send email. If you forget your password, ask your OneChat administrator: they give you a temporary password, and you choose a new one at your next sign-in.</p></div>
+
+    <h2 id="knowledge">2. Add your knowledge</h2>
+    <p>The assistant answers only from what you add here. In the console:</p>
+    <table>
+      <thead><tr><th>Where</th><th>What to add</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Documents</strong></td><td>PDF, Word, Excel, PowerPoint, CSV, text, HTML, EPUB, JSON, older Office files, and scanned pages or photos (read with OCR). Up to 50 MB per file, depending on your plan.</td></tr>
+        <tr><td><strong>Websites</strong></td><td>Your site's address. OneChat reads your public pages, respects robots.txt and checks for changes on a schedule.</td></tr>
+        <tr><td><strong>FAQs</strong></td><td>Exact questions and answers, in English and Bangla. They are answered instantly and take priority.</td></tr>
+        <tr><td><strong>Vocabulary</strong></td><td>Your own terms and their other names, and codes such as order or invoice numbers, so they are matched exactly.</td></tr>
+      </tbody>
+    </table>
+    <p>Each document shows its progress until it is <strong>Ready</strong>. Then ask a few questions in <strong>Playground</strong> to check the answers.</p>
+
+    <h2 id="key">3. Create a website key</h2>
+    <ol>
+      <li>Open <strong>Website chat</strong> in the console. A first key is created for you.</li>
+      <li>Under <strong>Allowed sites</strong>, add every address the chat should appear on, for example <code>https://www.example.com</code> and <code>https://example.com</code>. For testing on your computer you can add <code>http://localhost:3000</code>.</li>
+      <li>Copy the embed code shown on that page. The key in it starts with <code>oc_pk_</code>. It is public by design: it only works on the sites you allowed.</li>
+    </ol>
+    <p>Use one key per website if you want separate limits or to switch a site off on its own.</p>
+
+    <h2 id="code">4. Add the code</h2>
+    <p>Paste the code just before the closing <code>&lt;/body&gt;</code> tag on every page where the chat should appear, or once in a shared layout or footer.</p>
+    <div class="code"><button type="button" class="copy" data-copy="snippet-basic">Copy</button><pre id="snippet-basic" style="margin:0"><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"<span class="host">https://YOUR-DOMAIN</span>/widget/onechat.js"</span>
+        <span class="a">data-key</span>=<span class="s">"oc_pk_your_key"</span> <span class="a">defer</span><span class="t">&gt;&lt;/script&gt;</span></pre></div>
+    <p>Optional attributes on the same tag:</p>
+    <table>
+      <thead><tr><th>Attribute</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-lang="bn"</code> or <code>"en"</code></td><td>Starts the chat in that language. Without it, the chat uses your workspace's default. Visitors can switch any time.</td></tr>
+        <tr><td><code>data-api="https://…"</code></td><td>Only if the script file is served from a different address than your OneChat server.</td></tr>
+      </tbody>
+    </table>
+    <p>Only a small chat button loads with your page (about 11 KB compressed). The chat window, fonts and session load when a visitor opens it.</p>
+
+    <h2 id="platforms">Platform steps</h2>
+    <div class="tabs">
+      <div role="tablist" aria-label="Platform">
+        <button role="tab" id="t-html" aria-controls="p-html" aria-selected="true">HTML</button>
+        <button role="tab" id="t-wp" aria-controls="p-wp" aria-selected="false" tabindex="-1">WordPress</button>
+        <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false" tabindex="-1">Shopify</button>
+        <button role="tab" id="t-next" aria-controls="p-next" aria-selected="false" tabindex="-1">Next.js</button>
+        <button role="tab" id="t-react" aria-controls="p-react" aria-selected="false" tabindex="-1">React / Vue / SPA</button>
+        <button role="tab" id="t-gtm" aria-controls="p-gtm" aria-selected="false" tabindex="-1">Tag Manager</button>
+      </div>
+      <div role="tabpanel" id="p-html" aria-labelledby="t-html">
+        <p>Open the HTML of each page (or your shared footer file) and paste the code right before <code>&lt;/body&gt;</code>. Upload the changed files.</p>
+      </div>
+      <div role="tabpanel" id="p-wp" aria-labelledby="t-wp" hidden>
+        <ol>
+          <li>Install a plugin that adds code to every page, for example <strong>WPCode</strong> (Insert Headers and Footers).</li>
+          <li>Open its settings and paste the code into the <strong>Footer</strong> box.</li>
+          <li>Save. If you use a caching plugin, clear its cache.</li>
+        </ol>
+        <p>Alternatively, a developer can add it to your theme's <code>footer.php</code> before <code>wp_footer()</code>.</p>
+      </div>
+      <div role="tabpanel" id="p-shop" aria-labelledby="t-shop" hidden>
+        <ol>
+          <li>In Shopify admin, go to <strong>Online Store › Themes</strong>.</li>
+          <li>On your live theme, choose <strong>… › Edit code</strong>.</li>
+          <li>Open <code>layout/theme.liquid</code>, paste the code just before <code>&lt;/body&gt;</code> and save.</li>
+          <li>Add your shop's addresses, for example <code>https://your-shop.myshopify.com</code> and your own domain, as allowed sites.</li>
+        </ol>
+      </div>
+      <div role="tabpanel" id="p-next" aria-labelledby="t-next" hidden>
+        <p>Add it once in your root layout with <code>next/script</code>:</p>
+        <div class="code"><button type="button" class="copy" data-copy="snippet-next">Copy</button><pre id="snippet-next" style="margin:0"><span class="c">// app/layout.tsx</span>
+<span class="t">import</span> Script <span class="t">from</span> <span class="s">"next/script"</span>;
+
+<span class="t">export default function</span> RootLayout({ children }) {
+  <span class="t">return</span> (
+    &lt;html&gt;&lt;body&gt;
+      {children}
+      &lt;Script src=<span class="s">"<span class="host">https://YOUR-DOMAIN</span>/widget/onechat.js"</span>
+        data-key=<span class="s">"oc_pk_your_key"</span> strategy=<span class="s">"afterInteractive"</span> /&gt;
+    &lt;/body&gt;&lt;/html&gt;
+  );
+}</pre></div>
+      </div>
+      <div role="tabpanel" id="p-react" aria-labelledby="t-react" hidden>
+        <p>For single-page apps, put the tag in <code>index.html</code> before <code>&lt;/body&gt;</code>. The chat stays open while visitors move between pages. If you prefer to load it from code, set the key first and then add the script:</p>
+        <div class="code"><button type="button" class="copy" data-copy="snippet-spa">Copy</button><pre id="snippet-spa" style="margin:0">window.OneChatSettings = { key: <span class="s">"oc_pk_your_key"</span>, lang: <span class="s">"en"</span> };
+<span class="t">const</span> s = document.createElement(<span class="s">"script"</span>);
+s.src = <span class="s">"<span class="host">https://YOUR-DOMAIN</span>/widget/onechat.js"</span>;
+s.defer = <span class="t">true</span>;
+document.body.appendChild(s);</pre></div>
+      </div>
+      <div role="tabpanel" id="p-gtm" aria-labelledby="t-gtm" hidden>
+        <ol>
+          <li>In Google Tag Manager, create a new tag of type <strong>Custom HTML</strong>.</li>
+          <li>Paste the code and set the trigger to <strong>All Pages</strong>.</li>
+          <li>Preview to check it, then <strong>Submit</strong> to publish.</li>
+        </ol>
+      </div>
+    </div>
+
+    <h2 id="test">5. Test and go live</h2>
+    <ol>
+      <li>Open your site in a private browser window and press the chat button.</li>
+      <li>Ask a question your documents answer, one they don't, and one in Banglish. The second should get a polite "I don't have that information" reply.</li>
+      <li>In the console, <strong>Overview</strong> shows each question within a minute, with unanswered ones listed so you can add FAQs.</li>
+    </ol>
+
+    <h2 id="style">Look and voice</h2>
+    <p><strong>Branding</strong> sets the assistant's name, colour (text colour is chosen automatically for readability), logo, avatar, greeting, suggested questions and corner. <strong>Assistant style</strong> sets the tone, answer length, Bangla form of address (আপনি or তুমি), emoji, role, topics to avoid, and whether a contact is added when the answer isn't in your knowledge. <strong>Additional information</strong> (up to 300 words) tells the assistant about your business and customers, what to recommend or mention, and the words you use. It shapes emphasis and wording; facts customers ask about (prices, hours, policies) belong in Documents or FAQs, so answers can show a source. Use <strong>Try unsaved changes</strong> to test in the Playground before saving. Saved changes apply to new answers right away.</p>
+
+    <h2 id="api">JavaScript controls</h2>
+    <p>After the script loads, <code>window.OneChat</code> lets your page control the chat, for example from your own "Chat with us" button.</p>
+    <table>
+      <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>OneChat.open()</code></td><td>Opens the chat window.</td></tr>
+        <tr><td><code>OneChat.close()</code></td><td>Closes it.</td></tr>
+        <tr><td><code>OneChat.toggle()</code></td><td>Opens it if closed, closes it if open.</td></tr>
+        <tr><td><code>OneChat.setLanguage("bn")</code></td><td>Switches the chat's language (<code>"bn"</code> or <code>"en"</code>).</td></tr>
+        <tr><td><code>OneChat.newChat()</code></td><td>Starts a fresh conversation.</td></tr>
+        <tr><td><code>OneChat.destroy()</code></td><td>Removes the chat from the page.</td></tr>
+      </tbody>
+    </table>
+    <div class="code"><button type="button" class="copy" data-copy="snippet-btn">Copy</button><pre id="snippet-btn" style="margin:0"><span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">onclick</span>=<span class="s">"window.OneChat &amp;&amp; OneChat.open()"</span><span class="t">&gt;</span>Chat with us<span class="t">&lt;/button&gt;</span></pre></div>
+    <p>The chat lives inside its own Shadow DOM: your site's styles can't break it, and it can't change your site. Its only global name is <code>window.OneChat</code>.</p>
+
+    <h2 id="csp">Content Security Policy</h2>
+    <p>Most sites don't set one. If yours does, allow your OneChat address in these directives:</p>
+    <div class="code"><button type="button" class="copy" data-copy="snippet-csp">Copy</button><pre id="snippet-csp" style="margin:0">script-src  <span class="host">https://YOUR-DOMAIN</span>;
+connect-src <span class="host">https://YOUR-DOMAIN</span>;
+font-src    <span class="host">https://YOUR-DOMAIN</span>;
+img-src     <span class="host">https://YOUR-DOMAIN</span> data:;
+style-src   'unsafe-inline';</pre></div>
+
+    <h2 id="limits">Limits visitors may see</h2>
+    <p>Limits protect your plan and the service. When one is reached, the visitor gets a short, polite message in their language instead of an error.</p>
+    <table>
+      <thead><tr><th>Limit</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Questions per minute from one visitor's connection</td><td>20</td></tr>
+        <tr><td>Questions per minute for your workspace</td><td>Set by your plan</td></tr>
+        <tr><td>Chats at the same moment</td><td>Set by your plan</td></tr>
+        <tr><td>Answers per month</td><td>Set by your plan; ask for an upgrade before you reach it</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="privacy">Visitor privacy</h2>
+    <ul>
+      <li>Visitors don't sign in. The chat creates a random ID in their browser; OneChat stores only a scrambled (hashed) form of it and of their IP address.</li>
+      <li>The chat uses the browser's own storage to keep the conversation while visitors move between your pages. It sets no cookies.</li>
+      <li>Questions and answers are kept for your plan's retention period and are visible to your team in the console.</li>
+      <li>The chat never opens links that visitors paste into a question.</li>
+    </ul>
+
+    <h2 id="trouble">Troubleshooting</h2>
+    <table>
+      <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>No chat button</td><td>Open the browser console (F12). <code>OneChat: the chat is not available here</code> means the page's address is not in the key's allowed sites: add it exactly, including <code>https://</code> and <code>www</code> if used.</td></tr>
+        <tr><td><code>add data-key="oc_pk_…"</code> in the console</td><td>The key is missing from the script tag.</td></tr>
+        <tr><td>Button shows, but answers fail</td><td>Check that your workspace is <strong>Active</strong> and that the key isn't revoked. A Content Security Policy may block the connection: see above.</td></tr>
+        <tr><td>Old look after a change</td><td>Settings refresh within a minute. Clear your site's cache plugin or CDN if you use one.</td></tr>
+        <tr><td>"I don't have that information" for something you added</td><td>Check the document is <strong>Ready</strong>, then try the question in <strong>Playground</strong>. Add the wording customers use as an FAQ, or a term in <strong>Vocabulary</strong>.</td></tr>
+        <tr><td>Two chat buttons</td><td>The code was pasted twice. Only the first one runs; remove the other.</td></tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap"><span>© <span id="year">2026</span> OneChat</span><span><a href="/">Home</a><a href="/app/">Sign in</a></span></div>
+</footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

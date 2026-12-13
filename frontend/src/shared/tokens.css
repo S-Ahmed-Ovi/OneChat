@@ -1,0 +1,48 @@
+/* OneChat design tokens — generated from design/styleguide/index.html (D0). Edit the style guide, then copy. */
+:root {
+  color-scheme: light;
+  /* brand: rani */
+  --rani-50:#FCF0F7; --rani-100:#F9E0EF; --rani-200:#F2BEDD; --rani-300:#E88CC2; --rani-400:#DD58A5;
+  --rani-500:#C42E87; --rani-600:#A8156A; --rani-700:#8C1258; --rani-800:#72134A; --rani-900:#5C133F; --rani-950:#370724;
+  /* neutrals, tinted toward plum */
+  --n-0:#FFFFFF; --n-25:#FBFAFB; --n-50:#F6F4F6; --n-100:#EDEAEE; --n-200:#DEDAE0; --n-300:#C4BFC7; --n-400:#8A8490;
+  --n-500:#6F6974; --n-600:#57525D; --n-700:#433F49; --n-800:#2C2931; --n-850:#221F27; --n-900:#18161C; --n-950:#100E13;
+  /* semantic, light */
+  --bg:var(--n-0); --bg-sunken:var(--n-50); --surface:var(--n-0); --surface-2:var(--n-25); --overlay:rgba(24,22,28,.42);
+  --ink:var(--n-900); --ink-2:var(--n-600); --ink-3:var(--n-500); --ink-inverse:var(--n-0);
+  --line:var(--n-200); --line-strong:var(--n-400); --line-subtle:var(--n-100);
+  --brand:var(--rani-600); --brand-hover:var(--rani-700); --brand-press:var(--rani-800); --on-brand:#FFFFFF;
+  --brand-soft:var(--rani-50); --brand-soft-ink:var(--rani-700); --focus:var(--rani-500);
+  --success:#16723F; --success-soft:#E8F5EE; --warning:#856404; --warning-soft:#FCF4DC;
+  --danger:#C2410C; --danger-soft:#FEF1EC; --info:#1D63C9; --info-soft:#EAF1FC;
+  --viz-1:#A8156A; --viz-2:#2F6FDB; --viz-3:#0E8C7F; --viz-4:#C98A00; --viz-5:#7A5AF0; --viz-6:#6F6974;
+  /* type */
+  --font-sans:"Instrument Sans","Anek Bangla",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-bn:"Anek Bangla","Noto Sans Bengali","Instrument Sans",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-1:12px; --lh-1:16px; --fs-2:14px; --lh-2:20px; --fs-3:16px; --lh-3:24px;
+  --fs-4:20px; --lh-4:28px; --fs-5:28px; --lh-5:34px; --fs-6:40px; --lh-6:44px;
+  /* space, radius, elevation, z, motion */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px; --s-16:64px; --s-20:80px;
+  --r-xs:4px; --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:20px; --r-full:999px;
+  --e-1:0 1px 2px rgba(24,22,28,.06); --e-2:0 1px 2px rgba(24,22,28,.06),0 6px 16px -6px rgba(24,22,28,.12);
+  --e-3:0 2px 4px rgba(24,22,28,.06),0 18px 40px -12px rgba(24,22,28,.22);
+  --z-sticky:10; --z-header:20; --z-dropdown:40; --z-overlay:50; --z-modal:60; --z-toast:70; --z-tooltip:80;
+  --d-instant:80ms; --d-fast:150ms; --d-base:200ms; --d-slow:280ms; --d-layout:360ms;
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.65,0,.35,1); --ease-spring:cubic-bezier(.34,1.36,.64,1);
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg:#16141A; --bg-sunken:#100E13; --surface:#1E1B23; --surface-2:#24212A; --overlay:rgba(0,0,0,.6);
+  --ink:#EDEAEE; --ink-2:#BDB7C1; --ink-3:#A7A1AB; --ink-inverse:var(--n-900);
+  --line:#34303A; --line-strong:#6F6974; --line-subtle:#2A2730;
+  --brand:var(--rani-400); --brand-hover:var(--rani-300); --brand-press:var(--rani-200); --on-brand:#1A0710;
+  --brand-soft:#3A1428; --brand-soft-ink:var(--rani-200); --focus:var(--rani-400);
+  --success:#4CC38A; --success-soft:#14291F; --warning:#EBC34F; --warning-soft:#2B2410;
+  --danger:#FF8A4C; --danger-soft:#33180F; --info:#7AA8F5; --info-soft:#15223A;
+  --viz-1:#DD58A5; --viz-2:#6E9CF0; --viz-3:#3CC3B2; --viz-4:#E8B23A; --viz-5:#A08BFF; --viz-6:#A7A1AB;
+  --e-1:0 0 0 1px rgba(255,255,255,.02); --e-2:0 1px 2px rgba(0,0,0,.4),0 8px 20px -8px rgba(0,0,0,.6);
+  --e-3:0 2px 4px rgba(0,0,0,.4),0 24px 48px -12px rgba(0,0,0,.7);
+}
+:lang(bn) { --fs-1:13px; --lh-1:20px; --fs-2:15px; --lh-2:24px; --fs-3:17px; --lh-3:28px; --fs-4:21px; --lh-4:32px; --fs-5:29px; --lh-5:40px; --fs-6:41px; --lh-6:52px; font-family:var(--font-bn); }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
