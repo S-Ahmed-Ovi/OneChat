@@ -11,6 +11,7 @@ from ..core import crypto
 from ..core.errors import Conflict, NotFound, ProvidersExhausted, ValidationFailed
 from ..core.ids import request_id as new_request_id
 from ..core.ids import uuid7
+from ..core.urls import is_local_host
 from ..db import queries as Q
 from ..db.engine import jdump, jload
 from ..llm.privacy import PrivacyPolicyViolation, check_provider_usable
@@ -39,11 +40,16 @@ def _uuid(value: str, what: str = "Item") -> uuid.UUID:
 
 
 def _check_url(url: str) -> str:
+    """Base URLs are set by platform admins only. Remote providers must use https; plain http is accepted for a
+    model server on this machine or the private network (Ollama, vLLM, LM Studio, llama.cpp)."""
     parts = urlsplit(url.strip())
     if parts.scheme not in ("https", "http") or not parts.hostname:
         raise ValidationFailed("Enter a full URL such as https://api.example.com/v1", details={"field": "base_url"})
-    if parts.scheme == "http" and parts.hostname not in ("localhost", "127.0.0.1") and "." in parts.hostname:
-        raise ValidationFailed("Use https:// for remote providers.", details={"field": "base_url"})
+    if parts.username or parts.password:
+        raise ValidationFailed("Put the key in the provider's keys, not in the URL.", details={"field": "base_url"})
+    if parts.scheme == "http" and not is_local_host(parts.hostname):
+        raise ValidationFailed("Use https:// for remote providers (http is allowed only for a server on your own "
+                               "machine or network).", details={"field": "base_url"})
     return url.strip().rstrip("/")
 
 
