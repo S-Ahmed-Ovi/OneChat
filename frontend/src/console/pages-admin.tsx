@@ -534,7 +534,7 @@ function ProviderCard({ p, models, onAddKey, onChanged }: any) {
 }
 
 function ProviderDialog({ onClose, onDone }: any) {
-  const [f, setF] = useState<any>({ kind: "openai", name: "", base_url: "", trains_on_api_data: "no", zdr_mode: "none", paid_tier_confirmed: false });
+  const [f, setF] = useState<any>({ kind: "openai", name: "", base_url: "", trains_on_api_data: "no", zdr_mode: "none", paid_tier_confirmed: false, first_token_timeout_ms: 4000, total_timeout_ms: 30000 });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   return (
@@ -548,7 +548,11 @@ function ProviderDialog({ onClose, onDone }: any) {
         <Field label="Kind" htmlFor="pv-k"><select id="pv-k" className="input" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
         <Field label="Name" htmlFor="pv-n"><input id="pv-n" className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
       </div>
-      {(f.kind === "openai_compatible" || f.kind === "openrouter") && <Field label="Base URL" htmlFor="pv-u" hint="https only"><input id="pv-u" className="input" type="url" value={f.base_url} onChange={(e) => setF({ ...f, base_url: e.target.value })} /></Field>}
+      {(f.kind === "openai_compatible" || f.kind === "openrouter") && <Field label="Base URL" htmlFor="pv-u" hint="https://… for remote services. A model server on this machine or your network may use http, for example http://host.docker.internal:11434/v1 (Ollama on the same computer)."><input id="pv-u" className="input" type="url" placeholder="https://api.example.com/v1" value={f.base_url} onChange={(e) => setF({ ...f, base_url: e.target.value })} /></Field>}
+      <div className="grid g2">
+        <Field label="Wait for the first words (seconds)" htmlFor="pv-ft" hint="If nothing arrives in time, the next model in the plan is tried. Local models usually need 20–60."><input id="pv-ft" className="input num" type="number" min={1} max={60} value={f.first_token_timeout_ms / 1000} onChange={(e) => setF({ ...f, first_token_timeout_ms: Math.round(Number(e.target.value || 4) * 1000) })} /></Field>
+        <Field label="Total time limit (seconds)" htmlFor="pv-tt" hint="The longest one answer may take."><input id="pv-tt" className="input num" type="number" min={5} max={300} value={f.total_timeout_ms / 1000} onChange={(e) => setF({ ...f, total_timeout_ms: Math.round(Number(e.target.value || 30) * 1000) })} /></Field>
+      </div>
       <div className="grid g2">
         <Field label="Trains on API data?"><Seg label="Trains on API data" value={f.trains_on_api_data} onChange={(v) => setF({ ...f, trains_on_api_data: v })} options={[["no", "No"], ["yes", "Yes"], ["unknown", "Unknown"]]} /></Field>
         <Field label="Zero data retention"><Seg label="Zero data retention" value={f.zdr_mode} onChange={(v) => setF({ ...f, zdr_mode: v })} options={[["none", "None"], ["account", "Account"], ["request", "Per request"]]} /></Field>
