@@ -197,6 +197,12 @@ UPDATE providers SET name = COALESCE(:name, name), base_url = COALESCE(:base_url
   total_timeout_ms = COALESCE(:total_timeout_ms, total_timeout_ms)
 WHERE id = :id RETURNING {PROVIDER_COLS}""")
 PROVIDER_DELETE = stmt("provider_delete", PLATFORM, "DELETE FROM providers WHERE id = :id")
+# What still refers to a provider; it can only be deleted when all of these are zero (usage history is never lost).
+PROVIDER_USE = stmt("provider_use", PLATFORM, """
+SELECT (SELECT count(*) FROM usage_events WHERE provider_id = :id) AS usage,
+       (SELECT count(*) FROM plan_model_policies pm JOIN models m ON m.id = pm.model_id WHERE m.provider_id = :id) AS plans,
+       (SELECT count(*) FROM tenant_model_assignments ta JOIN models m ON m.id = ta.model_id WHERE m.provider_id = :id) AS workspaces,
+       (SELECT count(*) FROM embedding_profiles WHERE provider_id = :id) AS profiles""")
 
 KEY_META_COLS = "id, provider_id, label, kek_id, key_last4, status, last_used_at, last_test_at, last_test_ok, last_test_detail, created_at, rotated_at"
 KEY_INSERT = stmt("key_insert", PLATFORM, """
@@ -206,6 +212,10 @@ KEY_FINGERPRINT_EXISTS = stmt("key_fingerprint_exists", PLATFORM,
                               "SELECT EXISTS (SELECT 1 FROM provider_keys WHERE fingerprint = :fingerprint)")
 KEYS_LIST = stmt("keys_list", PLATFORM, f"SELECT {KEY_META_COLS} FROM provider_keys WHERE provider_id = :provider_id ORDER BY created_at")
 KEY_META = stmt("key_meta", PLATFORM, f"SELECT {KEY_META_COLS} FROM provider_keys WHERE id = :id AND provider_id = :provider_id")
+# Only a key that is no longer active can be deleted. usage_events keep the key's id (no foreign key), so history stays.
+KEY_DELETE = stmt("key_delete", PLATFORM,
+                  "DELETE FROM provider_keys WHERE id = :id AND provider_id = :provider_id AND status <> 'active' RETURNING key_last4")
+KEY_STATUS = stmt("key_status", PLATFORM, "SELECT status FROM provider_keys WHERE id = :id AND provider_id = :provider_id")
 KEY_SET_STATUS = stmt("key_set_status", PLATFORM,
                       "UPDATE provider_keys SET status = :status WHERE id = :id AND provider_id = :provider_id")
 KEY_TEST_RESULT = stmt("key_test_result", PLATFORM, """
