@@ -48,6 +48,7 @@ export function createPlatform(acmeId, hooks = {}) {
              { id: id(), label: "Old key", key_last4: "03b7", masked: "••••03b7", status: "disabled", last_used_at: ago(900), last_test_at: ago(950), last_test_ok: false, created_at: ago(4700) }] },
     { id: id(), kind: "groq", name: "Groq", base_url: null, balance_mode: "ledger", trains_on_api_data: "unknown", retention_summary: "", zdr_mode: "none", request_privacy_options: {}, paid_tier_confirmed: false, is_enabled: false, created_at: ago(900), balance_supported: false, keys: [] },
   ];
+  const [PID_OR, PID_OAI, PID_GROQ] = providers.map((x) => x.id);   // stable ids for the sample analytics, even after a delete
   const models = [
     { id: id(), provider_id: providers[0].id, provider_name: "OpenRouter", model_name: "acme-llm/large-2", display_name: "Large 2 (primary)", context_window: 200000, max_output_tokens: 8192, supports_prompt_cache: true, is_enabled: true, current_price: { input_micros_per_mtok: 3000000, cached_input_micros_per_mtok: 300000, output_micros_per_mtok: 15000000 } },
     { id: id(), provider_id: providers[0].id, provider_name: "OpenRouter", model_name: "acme-llm/small-2", display_name: "Small 2 (fallback)", context_window: 128000, max_output_tokens: 4096, supports_prompt_cache: true, is_enabled: true, current_price: { input_micros_per_mtok: 250000, cached_input_micros_per_mtok: 25000, output_micros_per_mtok: 1250000 } },
@@ -94,9 +95,9 @@ export function createPlatform(acmeId, hooks = {}) {
     const active = tenants.filter((t) => t.messages_30d).sort((a, b) => b.messages_30d - a.messages_30d);
     return { days, channel: "all", series, totals, tenants_by_status: counts,
       providers: [
-        { provider_id: providers[0].id, name: "OpenRouter", kind: "openrouter", calls: Math.round(totals.llm_calls * 0.96), errors: Math.round(totals.llm_errors * 0.9), cost_micros: Math.round(totals.cost_micros * 0.91), tokens_in: totals.llm_calls * 1500, tokens_out: totals.llm_calls * 110, p95_ms: 2840 },
-        { provider_id: providers[1].id, name: "OpenAI", kind: "openai", calls: Math.round(totals.answers * 0.55), errors: 2, cost_micros: Math.round(totals.cost_micros * 0.09), tokens_in: totals.answers * 40, tokens_out: 0, p95_ms: 310 },
-        { provider_id: providers[2].id, name: "Groq", kind: "groq", calls: 0, errors: 0, cost_micros: 0, tokens_in: 0, tokens_out: 0, p95_ms: null },
+        { provider_id: PID_OR, name: "OpenRouter", kind: "openrouter", calls: Math.round(totals.llm_calls * 0.96), errors: Math.round(totals.llm_errors * 0.9), cost_micros: Math.round(totals.cost_micros * 0.91), tokens_in: totals.llm_calls * 1500, tokens_out: totals.llm_calls * 110, p95_ms: 2840 },
+        { provider_id: PID_OAI, name: "OpenAI", kind: "openai", calls: Math.round(totals.answers * 0.55), errors: 2, cost_micros: Math.round(totals.cost_micros * 0.09), tokens_in: totals.answers * 40, tokens_out: 0, p95_ms: 310 },
+        { provider_id: PID_GROQ, name: "Groq", kind: "groq", calls: 0, errors: 0, cost_micros: 0, tokens_in: 0, tokens_out: 0, p95_ms: null },
       ],
       top_tenants: active.slice(0, 10).map((t) => ({ id: t.id, name: t.name, slug: t.slug, status: t.status, plan_code: t.plan_code, monthly_messages: planBy(t.plan_code).monthly_messages,
         answers: Math.round(t.messages_30d * days / 30), answered: Math.round(t.messages_30d * days / 30 * 0.89), cache_hits: Math.round(t.messages_30d * days / 30 * 0.46),
@@ -197,6 +198,18 @@ export function createPlatform(acmeId, hooks = {}) {
     if (p === "/providers" && m === "POST") {
       const b = await body(); if (!b.name) return err(422, "validation_failed", "Give the provider a name.", { field: "name" });
       const pr = { id: id(), balance_mode: "ledger", is_enabled: true, created_at: now(), balance_supported: b.kind === "openrouter", keys: [], ...b }; providers.push(pr); log("provider.created", null, "provider", pr.id, null, { name: b.name, kind: b.kind }); return send(201, pr);
+    }
+    // Mirrors services/providers.delete_provider: refused while any of its models exist (plans and history refer to them).
+    if ((mm = p.match(/^\/providers\/([^/]+)$/)) && m === "DELETE") {
+      const i = providers.findIndex((x) => x.id === mm[1]); if (i < 0) return err(404, "not_found", "Provider not found.");
+      if (models.some((x) => x.provider_id === mm[1])) return err(409, "provider_in_use", "This provider can't be deleted: remove its models from every plan; it has usage history, so it can only be turned off.");
+      const [gone] = providers.splice(i, 1); log("provider.deleted", null, "provider", gone.id, { name: gone.name, kind: gone.kind }, null); return send(204);
+    }
+    if ((mm = p.match(/^\/providers\/([^/]+)\/keys\/([^/]+)$/)) && m === "DELETE") {
+      const pr = providers.find((x) => x.id === mm[1]); const k = pr && pr.keys.find((x) => x.id === mm[2]);
+      if (!k) return err(404, "not_found", "Key not found.");
+      if (k.status === "active") return err(409, "key_active", "Disable the key first, then delete it.");
+      pr.keys = pr.keys.filter((x) => x.id !== k.id); log("provider_key.deleted", null, "provider_key", k.id, { last4: k.masked.slice(-4) }, null); return send(204);
     }
     if ((mm = p.match(/^\/providers\/([^/]+)$/)) && m === "PATCH") { const b = await body(); const pr = providers.find((x) => x.id === mm[1]); Object.assign(pr, b); log("provider.updated", null, "provider", pr.id, null, b); return send(200, pr); }
     if ((mm = p.match(/^\/providers\/([^/]+)\/keys$/))) {
