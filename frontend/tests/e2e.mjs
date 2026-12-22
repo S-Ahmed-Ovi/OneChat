@@ -394,6 +394,24 @@ async function signIn(page, email) {
   await page.locator(".card", { hasText: "Groq" }).getByText("••••abcd").waitFor();
   check("new key shown masked only", !(await page.locator("main").textContent()).includes("gsk_test_0123456789abcd"));
   await page.screenshot({ path: join(shots, "admin-05-providers.png"), fullPage: true });
+  // delete: an active key has no Delete; a disabled key needs a second click; a provider in use is refused
+  check("active key has no delete button", (await page.locator(".krow", { hasText: "Production" }).getByRole("button", { name: /^Delete/ }).count()) === 0);
+  const oldKey = page.locator(".krow", { hasText: "Old key" });
+  await oldKey.getByRole("button", { name: "Delete Old key" }).click();
+  check("delete asks for a second click", await oldKey.getByRole("button", { name: "Click again to delete Old key" }).isVisible());
+  await oldKey.getByRole("button", { name: "Click again to delete Old key" }).click();
+  await page.locator(".krow", { hasText: "Old key" }).waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+  check("disabled key deleted", (await page.locator(".krow", { hasText: "Old key" }).count()) === 0);
+  const orCard = page.locator(".card", { hasText: "OpenRouter" }).first();
+  await orCard.getByRole("button", { name: "Delete provider OpenRouter" }).click();
+  await orCard.getByRole("button", { name: "Click again to delete OpenRouter" }).click();
+  await page.getByText("This provider can't be deleted", { exact: false }).waitFor({ timeout: 4000 }).catch(() => {});
+  check("provider in use is not deleted", (await page.getByText("This provider can't be deleted", { exact: false }).count()) > 0 && (await page.locator(".card h2", { hasText: "OpenRouter" }).count()) === 1);
+  const groq = page.locator(".card", { hasText: "Groq" }).first();
+  await groq.getByRole("button", { name: "Delete provider Groq" }).click();
+  await groq.getByRole("button", { name: "Click again to delete Groq" }).click();
+  await page.locator(".card h2", { hasText: "Groq" }).waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+  check("unused provider deleted", (await page.locator(".card h2", { hasText: "Groq" }).count()) === 0);
 
   // models and plans
   await page.goto(`${APP}/#/admin/models`);
