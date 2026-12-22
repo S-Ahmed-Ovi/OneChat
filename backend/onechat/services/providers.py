@@ -154,6 +154,47 @@ async def set_key_status(ctx, provider_id: str, key_id: str, status: str, actor:
         await audit.platform_event(tx, actor, f"provider_key.{status}", target_type="provider_key", target_id=str(kid))
 
 
+async def delete_key(ctx, provider_id: str, key_id: str, actor: Actor) -> None:
+    """Delete a disabled key: the encrypted secret and its fingerprint are removed, so the same key can be added again
+    (for example to a corrected provider). Usage history keeps the key's id."""
+    pid, kid = _uuid(provider_id, "Provider"), _uuid(key_id, "Key")
+    async with ctx.db.platform() as tx:
+        status = await tx.scalar(Q.KEY_STATUS, id=kid, provider_id=pid)
+        if status is None:
+            raise NotFound("Key not found.")
+        if status == "active":
+            raise Conflict("Disable the key first, then delete it.", code="key_active")
+        last4 = await tx.scalar(Q.KEY_DELETE, id=kid, provider_id=pid)
+        await audit.platform_event(tx, actor, "provider_key.deleted", target_type="provider_key", target_id=str(kid),
+                                   before={"provider_id": str(pid), "last4": last4})
+
+
+async def delete_provider(ctx, provider_id: str, actor: Actor) -> None:
+    """Delete a provider that was never used and is not referenced by a plan, a workspace or an embedding profile.
+    Its keys, models and prices go with it. A provider with history can only be turned off."""
+    pid = _uuid(provider_id, "Provider")
+    async with ctx.db.platform() as tx:
+        provider = await tx.one(Q.PROVIDER_GET, id=pid)
+        if not provider:
+            raise NotFound("Provider not found.")
+        use = await tx.one(Q.PROVIDER_USE, id=pid)
+        blockers = []
+        if use["plans"]:
+            blockers.append("remove its models from every plan")
+        if use["workspaces"]:
+            blockers.append("remove its models from workspace model lists")
+        if use["profiles"]:
+            blockers.append("it is used by an embedding profile")
+        if use["usage"]:
+            blockers.append("it has usage history, so it can only be turned off")
+        if blockers:
+            raise Conflict("This provider can't be deleted: " + "; ".join(blockers) + ".", code="provider_in_use",
+                           details={k: int(use[k]) for k in ("usage", "plans", "workspaces", "profiles")})
+        await tx.run(Q.PROVIDER_DELETE, id=pid)
+        await audit.platform_event(tx, actor, "provider.deleted", target_type="provider", target_id=str(pid),
+                                   before={"name": provider["name"], "kind": provider["kind"]})
+
+
 async def _decrypt(ctx, row: dict) -> str:
     sealed = crypto.SealedSecret(bytes(row["ciphertext"]), bytes(row["nonce"]), bytes(row["wrapped_dek"]), row["kek_id"])
     return crypto.open_sealed(sealed, row_id=str(row["id"]), provider_id=str(row["provider_id"]), keys=ctx.keys)
