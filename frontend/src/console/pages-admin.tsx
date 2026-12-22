@@ -165,7 +165,7 @@ export function Workspaces({ query }: { query: URLSearchParams }) {
       <PageHead title="Workspaces" sub="Approve new sign-ups, find a workspace by name or owner email, and act on several at once." />
       <div className="stack">
         {status === "" && !dq && pendingItems.length > 0 && (
-          <div className="card"><div className="hd"><div><h2>Waiting for approval ({counts.pending || pendingItems.length})</h2><p>Approving creates the workspace's search index, storage and website key, then emails the owner.</p></div>
+          <div className="card"><div className="hd"><div><h2>Waiting for approval ({counts.pending || pendingItems.length})</h2><p>Approving creates the workspace's search index, storage and website key. The owner can start as soon as they sign in.</p></div>
             {pendingItems.length > 1 && <Button size="sm" onClick={() => act("approve", pendingItems.map((t) => t.id))}>Approve all {pendingItems.length}</Button>}</div>
             <div className="bd queue">{pendingItems.slice(0, 8).map((t) => (
               <div key={t.id} className="qitem">
@@ -236,7 +236,7 @@ function ReasonDialog({ action, count, onClose, onSubmit }: { action: string; co
     <Dialog title={`${verb} ${count} workspace${count === 1 ? "" : "s"}`} onClose={onClose}
       footer={<><Button kind="ghost" onClick={onClose}>Cancel</Button>
         <Button kind="danger" loading={busy} disabled={!reason.trim()} onClick={async () => { setBusy(true); await onSubmit(reason); setBusy(false); }}>{verb}</Button></>}>
-      <p className="muted">{action === "reject" ? "The owner gets an email with this reason and cannot use the workspace." : "The chat stops answering on their website and the console becomes read-only until you reactivate it. The owner is emailed this reason."}</p>
+      <p className="muted">{action === "reject" ? "The owner sees this reason when they sign in and cannot use the workspace." : "The chat stops answering on their website and the console becomes read-only until you reactivate it. The owner sees this reason when they sign in."}</p>
       <Field label="Reason" htmlFor="rs"><textarea id="rs" className="ta" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
     </Dialog>
   );
@@ -484,6 +484,21 @@ function ProviderCard({ p, models, onAddKey, onChanged }: any) {
     try { await api(`${P}/providers/${p.id}/keys/${k.id}/status`, { body: { status } }); toast(status === "active" ? "Key enabled." : status === "disabled" ? "Key disabled." : "Key retired."); onChanged(); }
     catch (e: any) { toast(e.message, true); }
   };
+  // Deleting asks for a second click on the same button within 5 seconds.
+  const [confirm, setConfirm] = useState<string>("");
+  useEffect(() => { if (!confirm) return; const t = setTimeout(() => setConfirm(""), 5000); return () => clearTimeout(t); }, [confirm]);
+  const deleteKey = async (k: any) => {
+    if (confirm !== k.id) { setConfirm(k.id); return; }
+    setConfirm("");
+    try { await api(`${P}/providers/${p.id}/keys/${k.id}`, { method: "DELETE" }); toast("Key deleted. It can now be added to another provider."); onChanged(); }
+    catch (e: any) { toast(e.message, true); }
+  };
+  const deleteProvider = async () => {
+    if (confirm !== p.id) { setConfirm(p.id); return; }
+    setConfirm("");
+    try { await api(`${P}/providers/${p.id}`, { method: "DELETE" }); toast(`${p.name} deleted.`); onChanged(); }
+    catch (e: any) { toast(e.message, true); }
+  };
   const balFor = (id: string) => bal.data?.keys?.find((x: any) => x.key_id === id);
   return (
     <div className="card">
@@ -522,12 +537,19 @@ function ProviderCard({ p, models, onAddKey, onChanged }: any) {
               </div>
               <div className="row" style={{ flexWrap: "nowrap" }}>
                 <Button size="sm" loading={r?.running} onClick={() => test(k)}>Test</Button>
-                {k.status === "active" ? <Button size="sm" kind="ghost" onClick={() => setStatus(k, "disabled")}>Disable</Button> : <Button size="sm" kind="ghost" onClick={() => setStatus(k, "active")}>Enable</Button>}
+                {k.status === "active" ? <Button size="sm" kind="ghost" onClick={() => setStatus(k, "disabled")}>Disable</Button> : <>
+                  <Button size="sm" kind="ghost" onClick={() => setStatus(k, "active")}>Enable</Button>
+                  <Button size="sm" kind={confirm === k.id ? "danger" : "ghost"} aria-label={confirm === k.id ? `Click again to delete ${k.label}` : `Delete ${k.label}`} onClick={() => deleteKey(k)}>{confirm === k.id ? "Click again to delete" : "Delete"}</Button></>}
               </div>
             </div>
           );
         })}</div>
-        <div><Button size="sm" icon="plus" onClick={onAddKey}>Add key</Button></div>
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <Button size="sm" icon="plus" onClick={onAddKey}>Add key</Button>
+          <Button size="sm" kind={confirm === p.id ? "danger" : "ghost"} onClick={deleteProvider}
+            aria-label={confirm === p.id ? `Click again to delete ${p.name}` : `Delete provider ${p.name}`}>{confirm === p.id ? "Click again to delete" : "Delete provider"}</Button>
+        </div>
+        {confirm === p.id && <p className="small muted" role="status">Only a provider that was never used and is in no plan can be deleted; otherwise turn it off.</p>}
       </div>
     </div>
   );
