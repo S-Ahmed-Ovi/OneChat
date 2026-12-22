@@ -103,7 +103,7 @@ async def get_tenant(tenant_id: str, ctx: AppContext = Depends(get_ctx)):
 
 @router.post("/tenants/{tenant_id}/approve", status_code=status.HTTP_202_ACCEPTED)
 async def approve(tenant_id: str, request: Request, caller: Caller = Depends(platform_admin), ctx: AppContext = Depends(get_ctx)):
-    """Approve a pending workspace: provision index, storage and a website key, email the owner."""
+    """Approve a pending workspace: provision index, storage and a website key; the owner can start at the next sign-in."""
     return await tenants.approve(ctx, tenant_id, actor_for(request, caller))
 
 
@@ -306,6 +306,20 @@ async def key_status(provider_id: str, key_id: str, body: KeyStatusIn, request: 
                      ctx: AppContext = Depends(get_ctx)):
     """Enable, disable or retire a key."""
     await providers.set_key_status(ctx, provider_id, key_id, body.status, actor_for(request, caller))
+
+
+@router.delete("/providers/{provider_id}/keys/{key_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_key(provider_id: str, key_id: str, request: Request, caller: Caller = Depends(platform_admin),
+                     ctx: AppContext = Depends(get_ctx)):
+    """Delete a disabled key (its fingerprint goes too, so the key can be added to another provider). History is kept."""
+    await providers.delete_key(ctx, provider_id, key_id, actor_for(request, caller))
+
+
+@router.delete("/providers/{provider_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_provider(provider_id: str, request: Request, caller: Caller = Depends(platform_admin),
+                          ctx: AppContext = Depends(get_ctx)):
+    """Delete a provider with no usage history that no plan, workspace or embedding profile uses; otherwise 409."""
+    await providers.delete_provider(ctx, provider_id, actor_for(request, caller))
 
 
 @router.post("/providers/{provider_id}/keys/{key_id}/test")
