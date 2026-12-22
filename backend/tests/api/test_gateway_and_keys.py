@@ -107,3 +107,31 @@ async def test_error_envelope_shapes(client, world):
 async def test_readyz_reports_components(client):
     r = await client.get("/readyz")
     assert r.json()["components"]["postgres"]["ok"] is True and r.json()["components"]["redis"]["ok"] is True
+
+
+async def test_disabled_key_can_be_deleted_and_reused_on_another_provider(client, world):
+    h = bearer(world["admin"])
+    secret = "sk-test-" + uuid.uuid4().hex
+    first = world["ai"]["provider"]["id"]
+    key = (await client.post(f"/v1/platform/providers/{first}/keys", headers=h, json={"label": "move me", "secret": secret})).json()
+    other = await client.post("/v1/platform/providers", headers=h, json={
+        "kind": "openai_compatible", "name": f"second-{uuid.uuid4().hex[:6]}", "base_url": "https://llm.example.com/v1"})
+    assert other.status_code == 201, other.text
+    second = other.json()["id"]
+    assert (await client.post(f"/v1/platform/providers/{second}/keys", headers=h, json={"label": "x", "secret": secret})).status_code == 409
+    # an active key cannot be deleted
+    active = await client.delete(f"/v1/platform/providers/{first}/keys/{key['id']}", headers=h)
+    assert active.status_code == 409 and active.json()["error"]["code"] == "key_active"
+    assert (await client.post(f"/v1/platform/providers/{first}/keys/{key['id']}/status", headers=h,
+                              json={"status": "disabled"})).status_code == 204
+    assert (await client.delete(f"/v1/platform/providers/{first}/keys/{key['id']}", headers=h)).status_code == 204
+    moved = await client.post(f"/v1/platform/providers/{second}/keys", headers=h, json={"label": "moved", "secret": secret})
+    assert moved.status_code == 201
+    audit = await client.get("/v1/platform/audit", params={"action": "provider_key.deleted"}, headers=h)
+    assert key["id"] in audit.text and secret not in audit.text
+    # the unused second provider can be deleted (with its key); the provider with history and plans cannot
+    assert (await client.delete(f"/v1/platform/providers/{second}", headers=h)).status_code == 204
+    used = await client.delete(f"/v1/platform/providers/{first}", headers=h)
+    assert used.status_code == 409 and used.json()["error"]["code"] == "provider_in_use"
+    names = [p["name"] for p in (await client.get("/v1/platform/providers", headers=h)).json()]
+    assert other.json()["name"] not in names
