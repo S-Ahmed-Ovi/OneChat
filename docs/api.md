@@ -1,6 +1,6 @@
 # OneChat API reference
 
-107 routes.
+109 routes.
 
 Generated from the routers by `scripts/gen_api_reference.py`; CI fails if this file is out of date. Request and response schemas are in the live OpenAPI document at `/v1/docs` (`/v1/openapi.json`). Errors always use the envelope `{"error": {"code", "message", "request_id", "details"}}`.
 
@@ -100,7 +100,7 @@ Generated from the routers by `scripts/gen_api_reference.py`; CI fails if this f
 | GET | `/v1/platform/tenants/{tenant_id}/export` | platform admin | Download a workspace's data (rows as JSON Lines and original files) as one zip, e.g. before a hard delete. |
 | POST | `/v1/platform/tenants/bulk` | platform admin | approve, reject, suspend or reactivate up to 50 workspaces; each succeeds or fails on its own. |
 | GET | `/v1/platform/tenants/{tenant_id}` | platform admin | Workspace detail: owners, recent jobs, subscription and usage this month. |
-| POST | `/v1/platform/tenants/{tenant_id}/approve` | platform admin | Approve a pending workspace: provision index, storage and a website key, email the owner. |
+| POST | `/v1/platform/tenants/{tenant_id}/approve` | platform admin | Approve a pending workspace: provision index, storage and a website key; the owner can start at the next sign-in. |
 | POST | `/v1/platform/tenants/{tenant_id}/reject` | platform admin | Reject a pending workspace with a reason (shown to its owner in the console). |
 | POST | `/v1/platform/tenants/{tenant_id}/suspend` | platform admin | Suspend a workspace with a reason: the widget stops answering, the console becomes read-only. |
 | POST | `/v1/platform/tenants/{tenant_id}/reactivate` | platform admin | Reactivate a suspended workspace. |
@@ -124,6 +124,8 @@ Generated from the routers by `scripts/gen_api_reference.py`; CI fails if this f
 | PATCH | `/v1/platform/providers/{provider_id}` | platform admin | Change a provider's settings or turn it off. |
 | POST | `/v1/platform/providers/{provider_id}/keys` | platform admin | Add an API key (encrypted at rest; never returned). |
 | POST | `/v1/platform/providers/{provider_id}/keys/{key_id}/status` | platform admin | Enable, disable or retire a key. |
+| DELETE | `/v1/platform/providers/{provider_id}/keys/{key_id}` | platform admin | Delete a disabled key (its fingerprint goes too, so the key can be added to another provider). History is kept. |
+| DELETE | `/v1/platform/providers/{provider_id}` | platform admin | Delete a provider with no usage history that no plan, workspace or embedding profile uses; otherwise 409. |
 | POST | `/v1/platform/providers/{provider_id}/keys/{key_id}/test` | platform admin | Send one tiny request with the key and report success and latency. |
 | GET | `/v1/platform/providers/{provider_id}/balance` | platform admin | Per-key spend over N days with a daily sparkline; remaining credit when the provider reports it. |
 | POST | `/v1/platform/keys/rotate-kek` | platform admin | Re-encrypt every stored key with the newest key-encryption key. |
